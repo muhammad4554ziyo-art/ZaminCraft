@@ -29,6 +29,45 @@ class Climate2028Schema(BaseModel):
     severe_scarcity: ClimateScenarioSchema
 
 
+class RegionalCropShareSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    crop_id: str
+    share_pct: int
+
+
+class CropExclusionSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    crop_id: str
+    reason: Dict[str, str]
+
+
+class MahallaSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    name_uz: str
+    name_ru: str
+    name_en: str
+    households_farming: int
+    soil_moisture_pct: float
+    dominant_activity: str
+
+
+class FermerXojalikSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    name_uz: str
+    name_ru: str
+    name_en: str
+    specialization: str
+    irrigated_ha: float
+    soil_moisture_pct: float
+    status: str
+
+
 class RegionDetail(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -36,6 +75,7 @@ class RegionDetail(BaseModel):
     name_uz: str
     name_ru: str
     name_en: str
+    localized_name: Optional[str] = None
     center_lat: float
     center_lon: float
     area_km2: float
@@ -53,6 +93,8 @@ class RegionDetail(BaseModel):
     climate_2028: Climate2028Schema
     water_saving_tips: Dict[str, str]
     grazing_description: Dict[str, str]
+    top_crops: List[RegionalCropShareSchema] = Field(default_factory=list)
+    excluded_crops: List[CropExclusionSchema] = Field(default_factory=list)
 
 
 class RegionListResponse(BaseModel):
@@ -60,6 +102,41 @@ class RegionListResponse(BaseModel):
 
     count: int
     regions: List[RegionDetail]
+
+
+class DistrictDetail(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    region_id: str
+    name_uz: str
+    name_ru: str
+    name_en: str
+    localized_name: Optional[str] = None
+    lat: float
+    lng: float
+    soil_type_key: str
+    soil_type: Dict[str, str]
+    soil_moisture_pct: float
+    ndvi: float
+    ndwi: float
+    surface_temp_c: float
+    pasture_status: str
+    base_et0_mm_day: float
+    water_cost_per_m3_uzs: int
+    crop_multipliers: Dict[str, float]
+    top_crops: List[RegionalCropShareSchema] = Field(default_factory=list)
+    excluded_crops: List[CropExclusionSchema] = Field(default_factory=list)
+    mahallas: List[MahallaSchema] = Field(default_factory=list)
+    fermer_xojaliklari: List[FermerXojalikSchema] = Field(default_factory=list)
+
+
+class DistrictListResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    region_id: str
+    count: int
+    districts: List[DistrictDetail]
 
 
 class ColorStopSchema(BaseModel):
@@ -73,6 +150,8 @@ class SatelliteLayerResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     region_id: str
+    district_id: Optional[str] = None
+    aoi_radius_m: int = 15_000
     layer: str = Field(..., description="One of: moisture, ndvi, ndwi, lst")
     value: float
     unit: str
@@ -110,7 +189,10 @@ def _validate_region_id(v: str) -> str:
 
 
 def _validate_crop_id(v: str) -> str:
-    valid = {"wheat", "corn", "cotton", "alfalfa", "sorghum"}
+    valid = {
+        "wheat", "corn", "cotton", "alfalfa", "sorghum",
+        "rice", "vineyard", "orchard", "melon", "vegetable",
+    }
     if v not in valid:
         raise ValueError(f"crop_id must be one of {sorted(valid)}")
     return v
@@ -127,6 +209,7 @@ class SimSetupRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     region_id: str = Field(..., description="Snake-case region identifier")
+    district_id: Optional[str] = Field(default=None, description="Optional district identifier within region")
     crop_id: str = Field(..., description="One of: wheat, corn, cotton, alfalfa, sorghum")
     plot_size_ha: float = Field(..., gt=0, le=10000, description="Plot size in hectares")
     climate_scenario: str = Field("normal", description="normal | moderate_drought | severe_scarcity")
@@ -152,6 +235,7 @@ class SimSetupResponse(BaseModel):
 
     session_id: str
     region_id: str
+    district_id: Optional[str] = None
     crop_id: str
     plot_size_ha: float
     climate_scenario: str
@@ -162,6 +246,7 @@ class SimSetupResponse(BaseModel):
     initial_moisture_pct: float
     current_week: int
     weekly_states: List[Any] = Field(default_factory=list)
+    suitability_warning: Optional[Dict[str, str]] = None
     message: str
 
 
@@ -218,6 +303,7 @@ class AutoSimRequest(BaseModel):
 
     session_id: Optional[str] = Field(default=None, description="Existing session UUID to finish")
     region_id: Optional[str] = Field(default=None)
+    district_id: Optional[str] = Field(default=None)
     crop_id: Optional[str] = Field(default=None)
     plot_size_ha: Optional[float] = Field(default=None, gt=0, le=10000)
     climate_scenario: str = Field(default="normal")
@@ -268,6 +354,7 @@ class AutoSimResponse(BaseModel):
 
     session_id: str
     region_id: str
+    district_id: Optional[str] = None
     crop_id: str
     plot_size_ha: float
     climate_scenario: str
@@ -299,6 +386,7 @@ class HarvestResponse(BaseModel):
     session_id: str
     crop_id: str
     region_id: str
+    district_id: Optional[str] = None
     plot_size_ha: float
     climate_scenario: str
     yield_sentner_per_ha: float
@@ -311,6 +399,50 @@ class HarvestResponse(BaseModel):
     xp_earned: int
     performance_grade: str
     alternatives: List[CropAlternativeSchema]
+    suitability_warning: Optional[Dict[str, str]] = None
+
+
+class Simulate2028Request(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    region_id: str
+    district_id: Optional[str] = None
+    crop_id: str
+    plot_size_ha: float = Field(2.0, gt=0, le=10000)
+    climate_scenario: str = Field("normal")
+    irrigate_threshold_pct: float = Field(60.0, ge=10.0, le=95.0)
+
+    @field_validator("region_id")
+    @classmethod
+    def check_region(cls, v: str) -> str:
+        return _validate_region_id(v)
+
+    @field_validator("crop_id")
+    @classmethod
+    def check_crop(cls, v: str) -> str:
+        return _validate_crop_id(v)
+
+    @field_validator("climate_scenario")
+    @classmethod
+    def check_scenario(cls, v: str) -> str:
+        return _validate_scenario(v)
+
+
+class Simulate2028Response(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    session_id: str
+    region_id: str
+    district_id: Optional[str] = None
+    crop_id: str
+    plot_size_ha: float
+    climate_scenario: str
+    water_quota_m3: float
+    budget_uzs: int
+    irrigation_cost_per_m3: int
+    weekly_states: List[WeeklyStateSchema]
+    harvest: HarvestResponse
+    suitability_warning: Optional[Dict[str, str]] = None
 
 
 class CropDetail(BaseModel):
@@ -326,6 +458,7 @@ class CropDetail(BaseModel):
     yield_response_factor_ky: float
     price_uzs_per_kg: int
     season_weeks: int
+    drought_tolerance: str = "moderate"
 
 
 class CropListResponse(BaseModel):

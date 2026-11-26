@@ -1,15 +1,15 @@
 """
 ZaminCraft – Regional Data Module
 Loads all 13 Uzbekistan administrative regions (12 oblasts + Republic of Karakalpakstan)
-from the pre-computed geospatial JSON dataset (`app/data/regional_data.json`).
+with 10-crop statistical distributions & factual crop suitability exclusions.
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List
+from typing import Any, Dict, List
 
 
 @dataclass(frozen=True)
@@ -49,6 +49,8 @@ class RegionData:
     climate_2028: Climate2028
     water_saving_tips: Dict[str, str]
     grazing_description: Dict[str, str]
+    top_crops: List[Dict[str, Any]] = field(default_factory=list)
+    excluded_crops: List[Dict[str, Any]] = field(default_factory=list)
 
 
 _DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "regional_data.json"
@@ -89,6 +91,8 @@ def _load_regions() -> Dict[str, RegionData]:
             climate_2028=climate,
             water_saving_tips={k: str(v) for k, v in item["water_saving_tips"].items()},
             grazing_description={k: str(v) for k, v in item["grazing_description"].items()},
+            top_crops=list(item.get("top_crops", [])),
+            excluded_crops=list(item.get("excluded_crops", [])),
         )
         regions[region.region_id] = region
     return regions

@@ -83,9 +83,20 @@ def test_crops_catalogue() -> None:
     resp = client.get("/api/crops")
     assert resp.status_code == 200
     body = resp.json()
-    assert body["count"] == 5
+    assert body["count"] == 10
     crop_ids = {c["crop_id"] for c in body["crops"]}
-    assert crop_ids == {"wheat", "corn", "cotton", "alfalfa", "sorghum"}
+    assert crop_ids == {
+        "wheat",
+        "corn",
+        "cotton",
+        "alfalfa",
+        "sorghum",
+        "rice",
+        "vineyard",
+        "orchard",
+        "melon",
+        "vegetable",
+    }
 
 
 def test_sorghum_beats_corn_water_efficiency_under_severe_scarcity() -> None:
@@ -142,7 +153,7 @@ def test_interactive_simulation_lifecycle() -> None:
     assert harvest.status_code == 200
     h_body = harvest.json()
     assert h_body["crop_id"] == "corn"
-    assert len(h_body["alternatives"]) == 4
+    assert len(h_body["alternatives"]) == 9
     assert h_body["xp_earned"] >= 500
 
 
@@ -161,3 +172,130 @@ def test_reject_invalid_inputs_strictly() -> None:
 
     bad_harvest = client.get("/api/simulate/harvest/not-a-uuid")
     assert bad_harvest.status_code == 422
+
+
+def test_districts_dataset_and_v1_endpoints() -> None:
+    resp_regions = client.get("/api/v1/regions?lang=en")
+    assert resp_regions.status_code == 200
+    regions_body = resp_regions.json()
+    assert regions_body["count"] == 13
+
+    for r in regions_body["regions"]:
+        rid = r["region_id"]
+        d_resp = client.get(f"/api/v1/regions/{rid}/districts?lang=uz")
+        assert d_resp.status_code == 200
+        d_body = d_resp.json()
+        assert 5 <= d_body["count"] <= 8, f"{rid} district count out of range: {d_body['count']}"
+
+    fargona = client.get("/api/v1/regions/fargona/districts?lang=uz").json()
+    fergana_ids = {d["id"] for d in fargona["districts"]}
+    assert {
+        "qoshtepa",
+        "rishton",
+        "oltiariq",
+        "quva",
+        "bagdod",
+        "buvayda",
+        "uchkoprik",
+        "yozyovon",
+    }.issubset(fergana_ids)
+
+    dist_detail = client.get("/api/v1/regions/fargona/districts/oltiariq?lang=ru")
+    assert dist_detail.status_code == 200
+    assert dist_detail.json()["localized_name"] == "Алтыарыкский район"
+
+    mismatch = client.get("/api/v1/regions/buxoro/districts/oltiariq")
+    assert mismatch.status_code == 404
+
+
+def test_satellite_service_ttl_cache_and_aoi_radius() -> None:
+    from app.services.satellite_service import SatelliteService
+
+    SatelliteService.clear_cache()
+    res1 = client.get("/api/v1/satellite/fargona?layer=moisture&district_id=rishton")
+    assert res1.status_code == 200
+    b1 = res1.json()
+    assert b1["district_id"] == "rishton"
+    assert b1["aoi_radius_m"] == 7500
+
+    stats_after_first = SatelliteService.get_cache_stats()
+    assert stats_after_first["misses"] == 1
+    assert stats_after_first["ttl_seconds"] == 1800
+
+    res2 = client.get("/api/v1/satellite/fargona?layer=moisture&district_id=rishton")
+    assert res2.status_code == 200
+    stats_after_second = SatelliteService.get_cache_stats()
+    assert stats_after_second["hits"] >= 1
+
+
+def test_v1_simulate_2028_district_calibration() -> None:
+    oltiariq_res = client.post(
+        "/api/v1/simulate-2028",
+        json={
+            "region_id": "fargona",
+            "district_id": "oltiariq",
+            "crop_id": "corn",
+            "plot_size_ha": 2.0,
+            "climate_scenario": "moderate_drought",
+        },
+    )
+    yozyovon_res = client.post(
+        "/api/v1/simulate-2028",
+        json={
+            "region_id": "fargona",
+            "district_id": "yozyovon",
+            "crop_id": "corn",
+            "plot_size_ha": 2.0,
+            "climate_scenario": "moderate_drought",
+        },
+    )
+    assert oltiariq_res.status_code == 200
+    assert yozyovon_res.status_code == 200
+    o_body = oltiariq_res.json()
+    y_body = yozyovon_res.json()
+    assert o_body["district_id"] == "oltiariq"
+    assert y_body["district_id"] == "yozyovon"
+    assert o_body["harvest"]["yield_sentner_per_ha"] > y_body["harvest"]["yield_sentner_per_ha"]
+    assert o_body["irrigation_cost_per_m3"] != y_body["irrigation_cost_per_m3"]
+
+
+def test_mahallas_farms_and_suitability_warnings() -> None:
+    qoshtepa = client.get("/api/v1/regions/fargona/districts/qoshtepa?lang=uz")
+    assert qoshtepa.status_code == 200
+    q_body = qoshtepa.json()
+    assert len(q_body["mahallas"]) == 3
+    assert len(q_body["fermer_xojaliklari"]) == 3
+    assert len(q_body["crop_multipliers"]) == 10
+
+    # Navoiy explicitly marks Rice as excluded / unsuitable
+    navoiy = client.get("/api/v1/regions/navoiy?lang=uz").json()
+    excluded_ids = {e["crop_id"] for e in navoiy["excluded_crops"]}
+    assert "rice" in excluded_ids
+
+    bad_rice = client.post(
+        "/api/v1/simulate-2028",
+        json={
+            "region_id": "navoiy",
+            "district_id": "uchquduq",
+            "crop_id": "rice",
+            "plot_size_ha": 2.0,
+            "climate_scenario": "moderate_drought",
+        },
+    )
+    assert bad_rice.status_code == 200
+    assert bad_rice.json()["suitability_warning"] is not None
+    assert set(bad_rice.json()["suitability_warning"].keys()) == {"uz", "ru", "en"}
+
+    # Mountain Bostanliq restricts Cotton
+    bad_cotton = client.post(
+        "/api/v1/simulate-2028",
+        json={
+            "region_id": "toshkent",
+            "district_id": "bostonliq",
+            "crop_id": "cotton",
+            "plot_size_ha": 1.5,
+            "climate_scenario": "normal",
+        },
+    )
+    assert bad_cotton.status_code == 200
+    assert bad_cotton.json()["suitability_warning"] is not None

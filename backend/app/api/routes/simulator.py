@@ -1,5 +1,6 @@
 """
 ZaminCraft – Simulator API Routes
+POST /api/v1/simulate-2028
 POST /api/simulate/setup
 POST /api/simulate/week
 POST /api/simulate/auto
@@ -22,15 +23,17 @@ from app.models.schemas import (
     HarvestResponse,
     SimSetupRequest,
     SimSetupResponse,
+    Simulate2028Request,
+    Simulate2028Response,
     WeekActionRequest,
     WeekActionResponse,
     WeeklyStateSchema,
 )
 from app.services import simulation_engine as engine
-from app.services.regional_data import get_region
+from app.services.district_data import resolve_location_profile
 from app.services.simulation_engine import SIMULATION_WEEKS
 
-router = APIRouter(prefix="/simulate", tags=["Simulator"])
+router = APIRouter(tags=["Simulator"])
 
 
 class _BoundedSessionStore:
@@ -93,12 +96,72 @@ def _alternative_to_schema(alt: engine.CropAlternative) -> CropAlternativeSchema
     )
 
 
-@router.post("/setup", response_model=SimSetupResponse, summary="Create a new simulation session")
+def _harvest_to_schema(session_id: str, result: engine.HarvestResult) -> HarvestResponse:
+    return HarvestResponse(
+        session_id=session_id,
+        crop_id=result.crop_id,
+        region_id=result.region_id,
+        district_id=result.district_id,
+        plot_size_ha=result.plot_size_ha,
+        climate_scenario=result.climate_scenario,
+        yield_sentner_per_ha=result.yield_sentner_per_ha,
+        total_yield_sentner=result.total_yield_sentner,
+        water_used_m3=result.water_used_m3,
+        water_efficiency_kg_m3=result.water_efficiency_kg_m3,
+        gross_income_uzs=result.gross_income_uzs,
+        total_costs_uzs=result.total_costs_uzs,
+        net_profit_uzs=result.net_profit_uzs,
+        xp_earned=result.xp_earned,
+        performance_grade=result.performance_grade,
+        alternatives=[_alternative_to_schema(a) for a in result.alternatives],
+        suitability_warning=result.suitability_warning,
+    )
+
+
+@router.post(
+    "/simulate-2028",
+    response_model=Simulate2028Response,
+    summary="Run full 2028 district or region crop simulation",
+)
+async def simulate_2028_endpoint(body: Simulate2028Request) -> Simulate2028Response:
+    """Runs complete 24-week 2028 simulation calibrated to region + optional district."""
+    try:
+        session, harvest = engine.run_full_season(
+            region_id=body.region_id,
+            district_id=body.district_id,
+            crop_id=body.crop_id,
+            plot_size_ha=body.plot_size_ha,
+            climate_scenario=body.climate_scenario,
+            auto_irrigate=True,
+            irrigate_threshold_pct=body.irrigate_threshold_pct,
+        )
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    SESSION_STORE[session.session_id] = session
+    return Simulate2028Response(
+        session_id=session.session_id,
+        region_id=session.region_id,
+        district_id=session.district_id,
+        crop_id=session.crop_id,
+        plot_size_ha=session.plot_size_ha,
+        climate_scenario=session.climate_scenario,
+        water_quota_m3=session.water_quota_m3,
+        budget_uzs=session.budget_uzs,
+        irrigation_cost_per_m3=session.irrigation_cost_per_m3,
+        weekly_states=[_weekly_state_to_schema(ws) for ws in session.weekly_states],
+        harvest=_harvest_to_schema(session.session_id, harvest),
+        suitability_warning=session.suitability_warning,
+    )
+
+
+@router.post("/simulate/setup", response_model=SimSetupResponse, summary="Create a new simulation session")
 async def setup_simulation(body: SimSetupRequest) -> SimSetupResponse:
-    """Initialises a FAO-56 soil-moisture simulation session."""
+    """Initialises a FAO-56 soil-moisture simulation session (optional district calibration)."""
     try:
         session = engine.create_session(
             region_id=body.region_id,
+            district_id=body.district_id,
             crop_id=body.crop_id,
             plot_size_ha=body.plot_size_ha,
             climate_scenario=body.climate_scenario,
@@ -107,11 +170,12 @@ async def setup_simulation(body: SimSetupRequest) -> SimSetupResponse:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     SESSION_STORE[session.session_id] = session
-    region = get_region(session.region_id)
+    profile = resolve_location_profile(session.region_id, district_id=session.district_id)
 
     return SimSetupResponse(
         session_id=session.session_id,
         region_id=session.region_id,
+        district_id=session.district_id,
         crop_id=session.crop_id,
         plot_size_ha=session.plot_size_ha,
         climate_scenario=session.climate_scenario,
@@ -119,9 +183,10 @@ async def setup_simulation(body: SimSetupRequest) -> SimSetupResponse:
         budget_uzs=session.budget_uzs,
         irrigation_cost_per_m3=session.irrigation_cost_per_m3,
         fertilizer_cost_per_app=session.fertilizer_cost_per_app,
-        initial_moisture_pct=region.baseline_moisture_pct,
+        initial_moisture_pct=profile.baseline_moisture_pct,
         current_week=0,
         weekly_states=[],
+        suitability_warning=session.suitability_warning,
         message=(
             f"Session created. Run {SIMULATION_WEEKS} weeks then call /harvest. "
             f"Water quota: {session.water_quota_m3:.0f} m³, "
@@ -130,7 +195,7 @@ async def setup_simulation(body: SimSetupRequest) -> SimSetupResponse:
     )
 
 
-@router.post("/week", response_model=WeekActionResponse, summary="Advance simulation by one week")
+@router.post("/simulate/week", response_model=WeekActionResponse, summary="Advance simulation by one week")
 async def advance_week(body: WeekActionRequest) -> WeekActionResponse:
     """Applies irrigation and fertilizer actions for the current week."""
     session = SESSION_STORE.get(body.session_id)
@@ -166,11 +231,11 @@ async def advance_week(body: WeekActionRequest) -> WeekActionResponse:
     )
 
 
-@router.post("/auto", response_model=AutoSimResponse, summary="Run or finish full season automatically")
+@router.post("/simulate/auto", response_model=AutoSimResponse, summary="Run or finish full season automatically")
 async def auto_simulate(body: AutoSimRequest) -> AutoSimResponse:
     """
     Runs remaining weeks (if session_id is provided) or runs all 24 weeks from scratch
-    with auto-irrigation respecting regional water quota.
+    with auto-irrigation respecting regional/district water quota.
     """
     if body.session_id is not None:
         session = SESSION_STORE.get(body.session_id)
@@ -182,6 +247,7 @@ async def auto_simulate(body: AutoSimRequest) -> AutoSimResponse:
         try:
             session, _harvest = engine.run_full_season(
                 region_id=body.region_id,
+                district_id=body.district_id,
                 crop_id=body.crop_id,
                 plot_size_ha=body.plot_size_ha,
                 climate_scenario=body.climate_scenario,
@@ -195,6 +261,7 @@ async def auto_simulate(body: AutoSimRequest) -> AutoSimResponse:
     return AutoSimResponse(
         session_id=session.session_id,
         region_id=session.region_id,
+        district_id=session.district_id,
         crop_id=session.crop_id,
         plot_size_ha=session.plot_size_ha,
         climate_scenario=session.climate_scenario,
@@ -210,7 +277,7 @@ async def auto_simulate(body: AutoSimRequest) -> AutoSimResponse:
 
 
 @router.get(
-    "/harvest/{session_id}",
+    "/simulate/harvest/{session_id}",
     response_model=HarvestResponse,
     summary="Compute harvest results for a completed session",
 )
@@ -238,21 +305,4 @@ async def get_harvest(
         )
 
     result = engine.compute_harvest(session)
-
-    return HarvestResponse(
-        session_id=session_id,
-        crop_id=result.crop_id,
-        region_id=result.region_id,
-        plot_size_ha=result.plot_size_ha,
-        climate_scenario=result.climate_scenario,
-        yield_sentner_per_ha=result.yield_sentner_per_ha,
-        total_yield_sentner=result.total_yield_sentner,
-        water_used_m3=result.water_used_m3,
-        water_efficiency_kg_m3=result.water_efficiency_kg_m3,
-        gross_income_uzs=result.gross_income_uzs,
-        total_costs_uzs=result.total_costs_uzs,
-        net_profit_uzs=result.net_profit_uzs,
-        xp_earned=result.xp_earned,
-        performance_grade=result.performance_grade,
-        alternatives=[_alternative_to_schema(a) for a in result.alternatives],
-    )
+    return _harvest_to_schema(session_id, result)

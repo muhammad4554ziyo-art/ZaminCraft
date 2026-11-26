@@ -7,74 +7,123 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
-from typing import Dict, List
+from typing import Dict, List, Optional
 
+from app.services.district_data import check_crop_suitability, resolve_location_profile
 from app.services.regional_data import RegionData, get_region
 
 # ---------------------------------------------------------------------------
-# Crop catalogue
+# Crop catalogue (10 Major Uzbekistan Agricultural & Pasture Categories)
 # ---------------------------------------------------------------------------
 
 CROP_NAMES: Dict[str, Dict[str, str]] = {
-    "wheat":   {"uz": "Bug'doy",      "ru": "Пшеница",  "en": "Wheat"},
-    "corn":    {"uz": "Makkajo'xori", "ru": "Кукуруза", "en": "Corn"},
-    "cotton":  {"uz": "Paxta",        "ru": "Хлопок",   "en": "Cotton"},
-    "alfalfa": {"uz": "Beda",         "ru": "Люцерна",  "en": "Alfalfa"},
-    "sorghum": {"uz": "Jo'xori (Sorgo)", "ru": "Сорго", "en": "Sorghum"},
+    "cotton":    {"uz": "Paxta",                              "ru": "Хлопок",                             "en": "Cotton"},
+    "wheat":     {"uz": "Kuzgi Bug'doy",                      "ru": "Озимая пшеница",                     "en": "Winter Wheat"},
+    "corn":      {"uz": "Makkajo'xori",                       "ru": "Кукуруза",                           "en": "Corn"},
+    "alfalfa":   {"uz": "Beda",                               "ru": "Люцерна",                            "en": "Alfalfa"},
+    "sorghum":   {"uz": "Jo'xori / Sorgo",                    "ru": "Сорго",                              "en": "Sorghum"},
+    "rice":      {"uz": "Sholi",                              "ru": "Рис",                                "en": "Rice"},
+    "vineyard":  {"uz": "Uzumzorlar",                         "ru": "Виноградники",                       "en": "Vineyards"},
+    "orchard":   {"uz": "Bog'dorchilik — Olma va O'rik",      "ru": "Садоводство — Яблоня и абрикос",     "en": "Orchards — Apple & Apricot"},
+    "melon":     {"uz": "Poliz ekinlari — Qovun va Tarvuz",   "ru": "Бахчевые — Дыня и арбуз",            "en": "Melons & Watermelons"},
+    "vegetable": {"uz": "Sabzavotchilik — Kartoshka va Pomidor", "ru": "Овощеводство — Картофель и томат", "en": "Vegetables — Potato & Tomato"},
 }
 
 # Kc: [initial, mid-season, late-season]  (FAO-56 Table 12)
 CROP_KC: Dict[str, List[float]] = {
-    "wheat":   [0.40, 1.15, 0.40],
-    "corn":    [0.30, 1.20, 0.50],
-    "cotton":  [0.35, 1.15, 0.60],
-    "alfalfa": [0.40, 1.05, 1.05],
-    "sorghum": [0.30, 1.00, 0.55],
+    "cotton":    [0.35, 1.15, 0.60],
+    "wheat":     [0.40, 1.15, 0.40],
+    "corn":      [0.30, 1.20, 0.50],
+    "alfalfa":   [0.40, 1.05, 1.05],
+    "sorghum":   [0.30, 1.00, 0.55],
+    "rice":      [1.05, 1.20, 0.90],
+    "vineyard":  [0.30, 0.85, 0.45],
+    "orchard":   [0.45, 0.95, 0.65],
+    "melon":     [0.40, 1.00, 0.70],
+    "vegetable": [0.50, 1.15, 0.75],
 }
 
 # Maximum attainable yield (sentner/ha) – 1 sentner = 100 kg
 CROP_YIELD_MAX: Dict[str, float] = {
-    "wheat":   50.0,
-    "corn":    80.0,
-    "cotton":  35.0,
-    "alfalfa": 120.0,
-    "sorghum": 65.0,
+    "cotton":    36.0,
+    "wheat":     55.0,
+    "corn":      82.0,
+    "alfalfa":   125.0,
+    "sorghum":   68.0,
+    "rice":      62.0,
+    "vineyard":  140.0,
+    "orchard":   155.0,
+    "melon":     240.0,
+    "vegetable": 260.0,
 }
 
 # Total seasonal water requirement (m³/ha)
 CROP_WATER_NEED: Dict[str, float] = {
-    "wheat":   4500.0,
-    "corn":    6000.0,
-    "cotton":  7000.0,
-    "alfalfa": 9000.0,
-    "sorghum": 3500.0,
+    "cotton":    7000.0,
+    "wheat":     4500.0,
+    "corn":      6000.0,
+    "alfalfa":   9000.0,
+    "sorghum":   3500.0,
+    "rice":      14500.0,
+    "vineyard":  4800.0,
+    "orchard":   5400.0,
+    "melon":     4200.0,
+    "vegetable": 5800.0,
 }
 
 # Yield response factors Ky (FAO-56 Table 25)
 CROP_KY: Dict[str, float] = {
-    "wheat":   1.00,
-    "corn":    1.25,
-    "cotton":  0.85,
-    "alfalfa": 1.10,
-    "sorghum": 0.90,
+    "cotton":    0.85,
+    "wheat":     1.00,
+    "corn":      1.25,
+    "alfalfa":   1.10,
+    "sorghum":   0.90,
+    "rice":      1.35,
+    "vineyard":  0.85,
+    "orchard":   0.95,
+    "melon":     1.05,
+    "vegetable": 1.15,
 }
 
 # Crop selling price (UZS / kg)
 CROP_PRICE_UZS_PER_KG: Dict[str, int] = {
-    "wheat":   3500,
-    "corn":    2800,
-    "cotton":  8000,
-    "alfalfa": 1200,
-    "sorghum": 2200,
+    "cotton":    8500,
+    "wheat":     3600,
+    "corn":      2900,
+    "alfalfa":   1350,
+    "sorghum":   2400,
+    "rice":      9500,
+    "vineyard":  5200,
+    "orchard":   4800,
+    "melon":     2600,
+    "vegetable": 3400,
 }
 
 # Growing season length in weeks (within 24-week simulation window)
 CROP_SEASON_WEEKS: Dict[str, int] = {
-    "wheat":   20,
-    "corn":    18,
-    "cotton":  22,
-    "alfalfa": 16,
-    "sorghum": 18,
+    "cotton":    22,
+    "wheat":     20,
+    "corn":      18,
+    "alfalfa":   16,
+    "sorghum":   18,
+    "rice":      20,
+    "vineyard":  22,
+    "orchard":   22,
+    "melon":     16,
+    "vegetable": 18,
+}
+
+CROP_DROUGHT_TOLERANCE: Dict[str, str] = {
+    "cotton":    "moderate",
+    "wheat":     "high",
+    "corn":      "moderate",
+    "alfalfa":   "moderate",
+    "sorghum":   "very_high",
+    "rice":      "very_low",
+    "vineyard":  "high",
+    "orchard":   "moderate",
+    "melon":     "high",
+    "vegetable": "low",
 }
 
 # Field capacity by soil type (mm per metre of depth, FAO-56 Table 19)
@@ -195,6 +244,8 @@ class SimulationSession:
     weekly_states: List[WeeklyState]
     total_et_actual_mm: float
     total_et_max_mm: float
+    district_id: Optional[str] = None
+    suitability_warning: Optional[Dict[str, str]] = None
     _current_week: int = field(default=1, repr=False)
     _sm_mm: float = field(default=0.0, repr=False)
     _water_used_m3: float = field(default=0.0, repr=False)
@@ -231,16 +282,23 @@ class HarvestResult:
     xp_earned: int
     performance_grade: str
     alternatives: List[CropAlternative]
+    district_id: Optional[str] = None
+    suitability_warning: Optional[Dict[str, str]] = None
 
 
 # ---------------------------------------------------------------------------
 # Scenario helpers
 # ---------------------------------------------------------------------------
 
-def _apply_scenario(region: RegionData, scenario: str) -> tuple[float, float]:
+def _apply_scenario(
+    region: RegionData,
+    scenario: str,
+    base_et0_mm_per_day: Optional[float] = None,
+) -> tuple[float, float]:
     """Return (adjusted_et0_mm_per_day, adjusted_weekly_precip_mm)."""
     s = getattr(region.climate_2028, scenario)
-    et0_adjusted = region.et0_mm_per_day * (1.0 + s.et0_increase_pct / 100.0)
+    et0_base = base_et0_mm_per_day if base_et0_mm_per_day is not None else region.et0_mm_per_day
+    et0_adjusted = et0_base * (1.0 + s.et0_increase_pct / 100.0)
     weekly_precip_base = region.annual_precip_mm / 52.0
     weekly_precip = weekly_precip_base * (1.0 + s.precip_pct_change / 100.0)
     return et0_adjusted, max(0.0, weekly_precip)
@@ -250,14 +308,16 @@ def compute_regional_water_quota_m3(
     region: RegionData,
     plot_size_ha: float,
     climate_scenario: str,
+    hydro_multiplier: Optional[float] = None,
 ) -> float:
     """
-    Compute realistic regional water allocation for 2028 scenarios.
+    Compute realistic regional/district water allocation for 2028 scenarios.
     Water scarcity shrinks available basin water uniformly regardless of crop choice,
     naturally rewarding water-efficient crops like sorghum under drought.
     """
     scenario_factor = SCENARIO_WATER_QUOTA_FACTOR[climate_scenario]
-    regional_hydro_factor = max(0.75, min(1.25, region.crop_yield_multiplier))
+    mult = hydro_multiplier if hydro_multiplier is not None else region.crop_yield_multiplier
+    regional_hydro_factor = max(0.75, min(1.25, mult))
     return round(
         BASE_REGIONAL_WATER_ALLOC_M3_HA * regional_hydro_factor * scenario_factor * plot_size_ha,
         1,
@@ -273,34 +333,49 @@ def create_session(
     crop_id: str,
     plot_size_ha: float,
     climate_scenario: str,
+    district_id: Optional[str] = None,
 ) -> SimulationSession:
-    """Initialise a new FAO-56 simulation session."""
+    """Initialise a new FAO-56 simulation session (region or district calibrated)."""
     if crop_id not in CROP_KC:
         raise ValueError(f"Unknown crop '{crop_id}'. Valid: {list(CROP_KC.keys())}")
     if climate_scenario not in VALID_SCENARIOS:
         raise ValueError(f"Unknown scenario '{climate_scenario}'. Valid: {list(VALID_SCENARIOS)}")
 
-    region = get_region(region_id)
-    fc_mm = FIELD_CAPACITY_MM[region.soil_type] * ROOT_ZONE_DEPTH_M
-    sm_mm = fc_mm * (region.baseline_moisture_pct / 100.0)
-    water_quota_m3 = compute_regional_water_quota_m3(region, plot_size_ha, climate_scenario)
+    profile = resolve_location_profile(region_id, district_id=district_id)
+    fc_mm = FIELD_CAPACITY_MM[profile.soil_type_key] * ROOT_ZONE_DEPTH_M
+    sm_mm = fc_mm * (profile.baseline_moisture_pct / 100.0)
+    hydro_mult = (
+        sum(profile.district.crop_multipliers.values()) / max(len(profile.district.crop_multipliers), 1)
+        if profile.district
+        else profile.region.crop_yield_multiplier
+    )
+    water_quota_m3 = compute_regional_water_quota_m3(
+        profile.region,
+        plot_size_ha,
+        climate_scenario,
+        hydro_multiplier=hydro_mult,
+    )
     budget_uzs = int(STARTING_BUDGET_PER_HA_UZS * plot_size_ha)
     fert_cost_total = int(FERTILIZER_COST_PER_HA_UZS * plot_size_ha)
     season_weeks = CROP_SEASON_WEEKS[crop_id]
+    irr_cost = profile.water_cost_per_m3_uzs if profile.district else IRRIGATION_COST_PER_M3_UZS
+    is_suitable, suit_reason = check_crop_suitability(region_id, crop_id, district_id=district_id)
 
     return SimulationSession(
         session_id=str(uuid.uuid4()),
         region_id=region_id,
+        district_id=district_id,
         crop_id=crop_id,
         plot_size_ha=plot_size_ha,
         climate_scenario=climate_scenario,
         water_quota_m3=water_quota_m3,
         budget_uzs=budget_uzs,
-        irrigation_cost_per_m3=IRRIGATION_COST_PER_M3_UZS,
+        irrigation_cost_per_m3=irr_cost,
         fertilizer_cost_per_app=fert_cost_total,
         weekly_states=[],
         total_et_actual_mm=0.0,
         total_et_max_mm=0.0,
+        suitability_warning=None if is_suitable else suit_reason,
         _current_week=1,
         _sm_mm=sm_mm,
         _water_used_m3=0.0,
@@ -317,9 +392,13 @@ def step_week(
     fertilize: bool,
 ) -> WeeklyState:
     """Advance simulation by one week applying irrigation and fertilizer actions."""
-    region = get_region(session.region_id)
-    fc_mm = FIELD_CAPACITY_MM[region.soil_type] * ROOT_ZONE_DEPTH_M
-    et0_adj, precip_weekly = _apply_scenario(region, session.climate_scenario)
+    profile = resolve_location_profile(session.region_id, district_id=session.district_id)
+    fc_mm = FIELD_CAPACITY_MM[profile.soil_type_key] * ROOT_ZONE_DEPTH_M
+    et0_adj, precip_weekly = _apply_scenario(
+        profile.region,
+        session.climate_scenario,
+        base_et0_mm_per_day=profile.et0_mm_per_day,
+    )
     week = session._current_week
     crop_id = session.crop_id
     kc = _kc_for_week(week, session._season_weeks, CROP_KC[crop_id])
@@ -418,7 +497,7 @@ def step_week(
 def compute_harvest(session: SimulationSession) -> HarvestResult:
     """Compute final harvest metrics using FAO-56 yield response equation."""
     crop_id = session.crop_id
-    region = get_region(session.region_id)
+    profile = resolve_location_profile(session.region_id, district_id=session.district_id)
 
     et_max = session.total_et_max_mm
     et_actual = session.total_et_actual_mm
@@ -427,7 +506,8 @@ def compute_harvest(session: SimulationSession) -> HarvestResult:
     ky = CROP_KY[crop_id]
     nutrient_mult = _nutrient_factor(session._fertilizer_count)
     management_efficiency = max(0.0, 1.0 - ky * relative_et_deficit) * nutrient_mult
-    ya_ym = management_efficiency * region.crop_yield_multiplier
+    crop_mult = profile.multiplier_for_crop(crop_id)
+    ya_ym = management_efficiency * crop_mult
 
     ym = CROP_YIELD_MAX[crop_id]
     yield_spha = round(ya_ym * ym, 2)
@@ -462,6 +542,7 @@ def compute_harvest(session: SimulationSession) -> HarvestResult:
 
     alternatives = compare_all_crops(
         region_id=session.region_id,
+        district_id=session.district_id,
         climate_scenario=session.climate_scenario,
         plot_size_ha=session.plot_size_ha,
         exclude_crop=crop_id,
@@ -470,6 +551,7 @@ def compute_harvest(session: SimulationSession) -> HarvestResult:
     return HarvestResult(
         crop_id=crop_id,
         region_id=session.region_id,
+        district_id=session.district_id,
         plot_size_ha=session.plot_size_ha,
         climate_scenario=session.climate_scenario,
         yield_sentner_per_ha=yield_spha,
@@ -482,6 +564,7 @@ def compute_harvest(session: SimulationSession) -> HarvestResult:
         xp_earned=xp,
         performance_grade=grade,
         alternatives=alternatives,
+        suitability_warning=session.suitability_warning,
     )
 
 
@@ -490,8 +573,8 @@ def auto_simulate_remaining(
     irrigate_threshold_pct: float = 60.0,
 ) -> SimulationSession:
     """Auto-complete remaining weeks of an existing session within remaining water quota."""
-    region = get_region(session.region_id)
-    fc_mm = FIELD_CAPACITY_MM[region.soil_type] * ROOT_ZONE_DEPTH_M
+    profile = resolve_location_profile(session.region_id, district_id=session.district_id)
+    fc_mm = FIELD_CAPACITY_MM[profile.soil_type_key] * ROOT_ZONE_DEPTH_M
 
     while session._current_week <= SIMULATION_WEEKS:
         week_num = session._current_week
@@ -517,9 +600,16 @@ def run_full_season(
     climate_scenario: str,
     auto_irrigate: bool = True,
     irrigate_threshold_pct: float = 60.0,
+    district_id: Optional[str] = None,
 ) -> tuple[SimulationSession, HarvestResult]:
-    """Run all 24 weeks automatically from week 1 respecting regional water quota."""
-    session = create_session(region_id, crop_id, plot_size_ha, climate_scenario)
+    """Run all 24 weeks automatically from week 1 respecting regional/district water quota."""
+    session = create_session(
+        region_id,
+        crop_id,
+        plot_size_ha,
+        climate_scenario,
+        district_id=district_id,
+    )
     if auto_irrigate:
         auto_simulate_remaining(session, irrigate_threshold_pct=irrigate_threshold_pct)
     else:

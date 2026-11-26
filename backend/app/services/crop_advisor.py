@@ -21,7 +21,7 @@ from app.services.simulation_engine import (
     CROP_YIELD_MAX,
     _nutrient_factor,
 )
-from app.services.regional_data import get_region
+from app.services.district_data import resolve_location_profile
 
 
 _RECOMMEND_TEMPLATES: Dict[str, Dict[str, Dict[str, str]]] = {
@@ -110,6 +110,91 @@ _RECOMMEND_TEMPLATES: Dict[str, Dict[str, Dict[str, str]]] = {
             "en": "Sorghum remains a resilient fallback option even under severe water scarcity.",
         },
     },
+    "rice": {
+        "high": {
+            "uz": "Sholi suv resurslari yetarli daryo havzasida yuqori daromad keltiradi.",
+            "ru": "Рис приносит высокий доход в речных поймах с достаточной водообеспеченностью.",
+            "en": "Rice delivers high revenue in well-watered river deltas and floodplains.",
+        },
+        "medium": {
+            "uz": "Sholi katta suv sarfi talab etadi — suv kvotasini diqqat bilan nazorat qiling.",
+            "ru": "Рис требует большого расхода воды — строго контролируйте водную квоту.",
+            "en": "Rice demands high irrigation volume — monitor water quota carefully.",
+        },
+        "low": {
+            "uz": "Sholi ushbu hududda suv tanqisligi sababli iqtisodiy jihatdan samarasiz.",
+            "ru": "Рис в данных условиях нерентабелен из-за дефицита влаги.",
+            "en": "Rice is unsuitable and unprofitable here due to severe water constraints.",
+        },
+    },
+    "vineyard": {
+        "high": {
+            "uz": "Uzumzorlar ushbu tuproq va iqlimda yuqori rentabellik hamda suv tejamkorligini ta'minlaydi.",
+            "ru": "Виноградники обеспечивают высокую рентабельность и экономию воды в данном климате.",
+            "en": "Vineyards provide top profitability and water efficiency in this micro-climate.",
+        },
+        "medium": {
+            "uz": "Uzumzorlar tomchilatib sug'orish orqali barqaror hosil beradi.",
+            "ru": "Виноградники при капельном орошении дают стабильный урожай.",
+            "en": "Vineyards deliver steady returns when paired with drip irrigation.",
+        },
+        "low": {
+            "uz": "Uzumzor uchun tuproq sho'rlanishi va sovuq shamollarni inobatga oling.",
+            "ru": "Для виноградников учитывайте засоление почв и зимние морозы.",
+            "en": "Factor soil salinity and winter frosts carefully for vineyard cultivation.",
+        },
+    },
+    "orchard": {
+        "high": {
+            "uz": "Bog'dorchilik (Olma va O'rik) hududda eksportbop va serdaromad yo'nalishdir.",
+            "ru": "Садоводство (яблоня и абрикос) — высокодоходное экспортное направление региона.",
+            "en": "Orchards (Apple & Apricot) offer premium income and export suitability here.",
+        },
+        "medium": {
+            "uz": "Bog'lar qator oralig'ini mulchalash bilan yuqori hosil beradi.",
+            "ru": "Сады дают высокий урожай при мульчировании междурядий.",
+            "en": "Orchards perform well with inter-row mulching and spring moisture care.",
+        },
+        "low": {
+            "uz": "Sho'rlangan yoki sizot suvlari yaqin yerlarda mevali bog' barpo etish tavsiya etilmaydi.",
+            "ru": "На засолённых землях с близкими грунтовыми водами сады малопродуктивны.",
+            "en": "Orchards are poorly suited to saline plains with shallow water tables.",
+        },
+    },
+    "melon": {
+        "high": {
+            "uz": "Poliz ekinlari (Qovun va Tarvuz) issiq quyoshli hududda kam suv bilan katta foyda beradi.",
+            "ru": "Бахчевые (дыня и арбуз) приносят высокую прибыль при умеренном расходе воды.",
+            "en": "Melons & Watermelons thrive in sunny fields with moderate water use.",
+        },
+        "medium": {
+            "uz": "Qovun-tarvuz qumloq tuproqda tez yetiladi va yaxshi daromad keltiradi.",
+            "ru": "Бахчевые быстро созревают на супесях и обеспечивают хороший доход.",
+            "en": "Melons mature quickly on sandy-loam soils with attractive net returns.",
+        },
+        "low": {
+            "uz": "Poliz ekinlarida gullash davri namligini saqlashga e'tibor qiling.",
+            "ru": "При выращивании бахчевых контролируйте влажность во время цветения.",
+            "en": "Maintain adequate root moisture during flowering for melon plots.",
+        },
+    },
+    "vegetable": {
+        "high": {
+            "uz": "Sabzavotchilik (Kartoshka va Pomidor) intensiv sug'orishda gektaridan eng yuqori daromad beradi.",
+            "ru": "Овощеводство (картофель и томат) обеспечивает максимальный доход с гектара при поливе.",
+            "en": "Vegetables (Potato & Tomato) yield high revenue per hectare under steady irrigation.",
+        },
+        "medium": {
+            "uz": "Sabzavot ekinlari unumdor quymoqli tuproqlarda yuqori samaradorlik ko'rsatadi.",
+            "ru": "Овощные культуры высокоэффективны на плодородных суглинистых почвах.",
+            "en": "Vegetables achieve strong efficiency on fertile loamy soils.",
+        },
+        "low": {
+            "uz": "Suv tanqis va cho'l zonalarida sabzavotchilik qo'shimcha xarajatlarni oshiradi.",
+            "ru": "В засушливых и пустынных зонах овощеводство требует повышенных затрат на полив.",
+            "en": "In water-scarce desert areas, intensive vegetables face higher irrigation cost risk.",
+        },
+    },
 }
 
 
@@ -126,11 +211,18 @@ def _simulate_single_for_advisor(
     crop_id: str,
     plot_size_ha: float,
     climate_scenario: str,
+    district_id: Optional[str] = None,
 ) -> CropAlternative:
     """Fast, self-contained simulation without recursive advisor calls."""
-    region = get_region(region_id)
-    fc_mm = FIELD_CAPACITY_MM[region.soil_type] * ROOT_ZONE_DEPTH_M
-    session = create_session(region_id, crop_id, plot_size_ha, climate_scenario)
+    profile = resolve_location_profile(region_id, district_id=district_id)
+    fc_mm = FIELD_CAPACITY_MM[profile.soil_type_key] * ROOT_ZONE_DEPTH_M
+    session = create_session(
+        region_id,
+        crop_id,
+        plot_size_ha,
+        climate_scenario,
+        district_id=district_id,
+    )
 
     for week_num in range(1, SIMULATION_WEEKS + 1):
         irrigate_mm = 0.0
@@ -149,7 +241,7 @@ def _simulate_single_for_advisor(
 
     ky = CROP_KY[crop_id]
     nutrient_mult = _nutrient_factor(session._fertilizer_count)
-    ya_ym = max(0.0, 1.0 - ky * relative_et_deficit) * nutrient_mult * region.crop_yield_multiplier
+    ya_ym = max(0.0, 1.0 - ky * relative_et_deficit) * nutrient_mult * profile.multiplier_for_crop(crop_id)
 
     yield_spha = round(ya_ym * CROP_YIELD_MAX[crop_id], 2)
     yield_kg = yield_spha * session.plot_size_ha * 100.0
@@ -183,9 +275,10 @@ def compare_all_crops(
     climate_scenario: str,
     plot_size_ha: float,
     exclude_crop: Optional[str] = None,
+    district_id: Optional[str] = None,
 ) -> List[CropAlternative]:
     """
-    Simulate all crops under identical 2028 regional scenario and return sorted list
+    Simulate all crops under identical 2028 regional/district scenario and return sorted list
     ranked by water efficiency descending (then net profit).
     """
     results: List[CropAlternative] = []
@@ -198,6 +291,7 @@ def compare_all_crops(
                 crop_id=crop_id,
                 plot_size_ha=plot_size_ha,
                 climate_scenario=climate_scenario,
+                district_id=district_id,
             )
         )
 

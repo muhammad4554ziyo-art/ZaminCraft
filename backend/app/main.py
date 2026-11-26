@@ -59,6 +59,12 @@ app.include_router(satellite.router, prefix="/api")
 app.include_router(simulator.router, prefix="/api")
 app.include_router(crops.router, prefix="/api")
 
+# Versioned /api/v1 contract alongside legacy /api routes
+app.include_router(regions.router, prefix="/api/v1")
+app.include_router(satellite.router, prefix="/api/v1")
+app.include_router(simulator.router, prefix="/api/v1")
+app.include_router(crops.router, prefix="/api/v1")
+
 
 @app.get("/health", tags=["Health"], summary="Service health check")
 async def health() -> JSONResponse:

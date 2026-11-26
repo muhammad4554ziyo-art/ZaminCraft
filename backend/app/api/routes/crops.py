@@ -10,6 +10,7 @@ from fastapi import APIRouter, HTTPException, Path
 
 from app.models.schemas import CropDetail, CropListResponse
 from app.services.simulation_engine import (
+    CROP_DROUGHT_TOLERANCE,
     CROP_KC,
     CROP_KY,
     CROP_NAMES,
@@ -35,6 +36,7 @@ def _build_crop_detail(crop_id: str) -> CropDetail:
         yield_response_factor_ky=CROP_KY[crop_id],
         price_uzs_per_kg=CROP_PRICE_UZS_PER_KG[crop_id],
         season_weeks=CROP_SEASON_WEEKS[crop_id],
+        drought_tolerance=CROP_DROUGHT_TOLERANCE[crop_id],
     )
 
 
