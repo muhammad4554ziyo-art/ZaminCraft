@@ -1,5 +1,7 @@
 // ============================================================
 // components/monitor/TrendChart.tsx
+// Upgraded dark glassmorphic Recharts moisture/telemetry trend
+// with 28% drought threshold indicator.
 // ============================================================
 import React from 'react';
 import {
@@ -42,13 +44,15 @@ const CustomTooltip: React.FC<CustomTooltipProps> = ({
   weekWord,
 }) => {
   if (!active || !payload?.length) return null;
+  const val = Number(payload[0].value);
+  const isDry = val < 28;
   return (
-    <div className="bg-slate-900/95 border border-slate-600/60 rounded-lg px-3 py-2 shadow-xl backdrop-blur-sm">
-      <p className="text-xs text-slate-400 mb-0.5">
+    <div className="bg-slate-950/95 border border-emerald-400/25 rounded-xl px-3 py-2 shadow-2xl backdrop-blur-xl">
+      <p className="text-[11px] text-slate-400 mb-0.5">
         {weekWord} {label}
       </p>
-      <p className="text-sm font-semibold text-emerald-400">
-        {Number(payload[0].value).toFixed(1)} {unit}
+      <p className={`text-sm font-bold ${isDry ? 'text-red-400' : 'text-emerald-400'}`}>
+        {val.toFixed(1)} {unit}
       </p>
     </div>
   );
@@ -60,7 +64,7 @@ const layerConfig: Record<
 > = {
   moisture: { unit: '%', min: 0, max: 100, color: '#38bdf8', gradientId: 'moistureGrad' },
   ndvi: { unit: '%', min: 0, max: 100, color: '#10b981', gradientId: 'ndviGrad' },
-  ndwi: { unit: '%', min: 0, max: 100, color: '#3b82f6', gradientId: 'ndwiGrad' },
+  ndwi: { unit: '%', min: 0, max: 100, color: '#0ea5e9', gradientId: 'ndwiGrad' },
   lst: { unit: '%', min: 0, max: 100, color: '#f97316', gradientId: 'lstGrad' },
 };
 
@@ -78,12 +82,12 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data, layer, title }) =>
 
   return (
     <div className="w-full">
-      {title && <p className="text-xs text-slate-400 mb-2 font-medium">{title}</p>}
-      <ResponsiveContainer width="100%" height={135}>
-        <AreaChart data={chartData} margin={{ top: 4, right: 6, left: -20, bottom: 0 }}>
+      {title && <p className="text-xs text-slate-300 mb-2 font-medium">{title}</p>}
+      <ResponsiveContainer width="100%" height={145}>
+        <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
           <defs>
             <linearGradient id={config.gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={config.color} stopOpacity={0.4} />
+              <stop offset="5%" stopColor={config.color} stopOpacity={0.42} />
               <stop offset="95%" stopColor={config.color} stopOpacity={0.0} />
             </linearGradient>
           </defs>
@@ -92,7 +96,7 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data, layer, title }) =>
 
           <XAxis
             dataKey="week"
-            tick={{ fill: '#64748b', fontSize: 10 }}
+            tick={{ fill: '#94a3b8', fontSize: 10 }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) => `W${v}`}
@@ -100,10 +104,10 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data, layer, title }) =>
 
           <YAxis
             domain={[config.min, config.max]}
-            tick={{ fill: '#64748b', fontSize: 10 }}
+            tick={{ fill: '#94a3b8', fontSize: 10 }}
             axisLine={false}
             tickLine={false}
-            tickCount={4}
+            tickCount={5}
           />
 
           <Tooltip
@@ -112,20 +116,34 @@ export const TrendChart: React.FC<TrendChartProps> = ({ data, layer, title }) =>
           />
 
           <ReferenceLine
+            y={28}
+            stroke="#ef4444"
+            strokeDasharray="4 4"
+            strokeOpacity={0.85}
+            label={{
+              value: '28%',
+              position: 'insideTopRight',
+              fill: '#f87171',
+              fontSize: 10,
+            }}
+          />
+
+          <ReferenceLine
             y={avg}
             stroke={config.color}
             strokeDasharray="4 4"
-            strokeOpacity={0.4}
+            strokeOpacity={0.35}
           />
 
           <Area
             type="monotone"
             dataKey="value"
             stroke={config.color}
-            strokeWidth={2}
+            strokeWidth={2.5}
+            strokeLinejoin="round"
             fill={`url(#${config.gradientId})`}
             dot={false}
-            activeDot={{ r: 4, fill: config.color, strokeWidth: 0 }}
+            activeDot={{ r: 4.5, fill: config.color, strokeWidth: 1.5, stroke: '#020617' }}
           />
         </AreaChart>
       </ResponsiveContainer>

@@ -7,6 +7,7 @@ import { useTranslation } from '../../i18n';
 
 interface MoistureGaugeProps {
   value: number; // 0-100
+  displayValue?: string;
   unit?: string;
   label?: string;
   size?: number;
@@ -26,6 +27,7 @@ function getGaugeGradientColors(pct: number): [string, string] {
 
 export const MoistureGauge: React.FC<MoistureGaugeProps> = ({
   value,
+  displayValue,
   unit = '%',
   label,
   size = 160,
@@ -86,7 +88,10 @@ export const MoistureGauge: React.FC<MoistureGaugeProps> = ({
             strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeDasharray={`${filled} ${circumference}`}
-            style={{ transition: 'stroke-dasharray 0.9s cubic-bezier(0.4, 0, 0.2, 1)' }}
+            style={{
+              transition: 'stroke-dasharray 0.9s cubic-bezier(0.4, 0, 0.2, 1)',
+              filter: `drop-shadow(0 0 8px ${color}66)`,
+            }}
           />
 
           <text
@@ -99,7 +104,7 @@ export const MoistureGauge: React.FC<MoistureGaugeProps> = ({
             fontFamily="Inter, sans-serif"
             fill={color}
           >
-            {pct.toFixed(1)}
+            {displayValue ?? pct.toFixed(1)}
           </text>
 
           <text
@@ -115,7 +120,7 @@ export const MoistureGauge: React.FC<MoistureGaugeProps> = ({
         </svg>
       </div>
 
-      <p className="text-xs text-slate-400 font-medium text-center -mt-1">{displayLabel}</p>
+      <p className="text-xs text-slate-300 font-medium text-center -mt-1">{displayLabel}</p>
 
       <div
         className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium"
@@ -125,7 +130,7 @@ export const MoistureGauge: React.FC<MoistureGaugeProps> = ({
           border: `1px solid ${color}40`,
         }}
       >
-        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />
+        <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ backgroundColor: color }} />
         {statusText}
       </div>
     </div>

@@ -4,7 +4,8 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { useGameStore } from '../../stores/useGameStore';
-import { useTranslation, getRegionName, translateGrazingStatus } from '../../i18n';
+import { getDistrictName } from '../../data/districtsMeta';
+import { useTranslation, getRegionName, translateGrazingStatus, translateSoilType } from '../../i18n';
 import { GlassCard } from '../ui/GlassCard';
 import { Badge } from '../ui/Badge';
 import type { GrazingStatus } from '../../types';
@@ -16,14 +17,21 @@ const grazingVariant = (s: GrazingStatus) => {
 };
 
 export const Sidebar: React.FC = () => {
-  const { language, sidebarOpen, setSidebarOpen, selectedRegion, setSelectedRegion, regions } =
-    useGameStore();
+  const {
+    language,
+    sidebarOpen,
+    setSidebarOpen,
+    selectedRegion,
+    selectedDistrict,
+    setSelectedRegion,
+    regions,
+  } = useGameStore();
   const { t } = useTranslation(language);
 
   return (
     <aside
       className={`
-        relative hidden lg:flex flex-col border-r border-slate-700/50 bg-slate-950/60
+        relative hidden lg:flex flex-col border-r border-emerald-400/15 bg-slate-950/75 backdrop-blur-xl
         transition-all duration-300 ease-in-out
         ${sidebarOpen ? 'w-60' : 'w-12'}
       `}
@@ -48,14 +56,21 @@ export const Sidebar: React.FC = () => {
         </div>
 
         {selectedRegion && sidebarOpen && (
-          <GlassCard padding="sm" className="border-emerald-500/30">
+          <GlassCard padding="sm" className="border-emerald-500/30 space-y-1">
             <p className="text-xs font-semibold text-slate-100 truncate">
               {getRegionName(selectedRegion, language)}
             </p>
+            {selectedDistrict && (
+              <p className="text-[11px] font-medium text-sky-300 truncate">
+                · {getDistrictName(selectedDistrict, language)}
+              </p>
+            )}
             <p className="text-[11px] text-slate-400 mt-0.5">
-              {selectedRegion.area_km2.toLocaleString()} km² · {selectedRegion.soil_type}
+              {selectedDistrict
+                ? `${selectedDistrict.soil_type[language] ?? selectedDistrict.soil_type.en} · ${selectedDistrict.soil_moisture_pct.toFixed(1)}%`
+                : `${selectedRegion.area_km2.toLocaleString()} km² · ${translateSoilType(selectedRegion.soil_type, t)}`}
             </p>
-            <div className="mt-2">
+            <div className="pt-1">
               <Badge variant={grazingVariant(selectedRegion.grazing_status)} size="sm">
                 {translateGrazingStatus(selectedRegion.grazing_status, t)}
               </Badge>

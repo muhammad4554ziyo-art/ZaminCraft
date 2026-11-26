@@ -18,7 +18,7 @@ import {
 import { GlassCard } from '../ui/GlassCard';
 import { Badge } from '../ui/Badge';
 import { useGameStore } from '../../stores/useGameStore';
-import { useTranslation, getRegionName, translateGrazingStatus } from '../../i18n';
+import { useTranslation, getRegionName, translateGrazingStatus, translateSoilType } from '../../i18n';
 import type { GrazingStatus } from '../../types';
 
 function grazingBadgeVariant(status: GrazingStatus) {
@@ -53,7 +53,7 @@ export const AdvisoryCard: React.FC = () => {
     {
       icon: <Droplets size={14} className="text-sky-400" />,
       label: t('advisory.et0'),
-      value: `${region.et0_mm_per_day.toFixed(1)} mm/d`,
+      value: `${region.et0_mm_per_day.toFixed(1)} ${t('unit.mm_per_day')}`,
     },
     {
       icon: <Cloud size={14} className="text-blue-400" />,
@@ -73,7 +73,7 @@ export const AdvisoryCard: React.FC = () => {
     {
       icon: <FlaskConical size={14} className="text-violet-400" />,
       label: t('advisory.soil'),
-      value: region.soil_type,
+      value: translateSoilType(region.soil_type, t),
     },
     {
       icon: <Leaf size={14} className="text-emerald-400" />,

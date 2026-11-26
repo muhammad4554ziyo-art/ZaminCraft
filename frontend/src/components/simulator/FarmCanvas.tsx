@@ -43,6 +43,19 @@ function interpolateSoilColor(pct: number): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+const MATURE_EMOJI: Record<CropId, string> = {
+  wheat: '🌾',
+  corn: '🌽',
+  cotton: '☁️',
+  alfalfa: '🍀',
+  sorghum: '🌾',
+  rice: '🌾',
+  vineyard: '🍇',
+  orchard: '🍎',
+  melon: '🍉',
+  vegetable: '🍅',
+};
+
 function cropVisual(stage: CropStage, cropId: CropId, healthScore: number): { emoji: string; scale: number } {
   const stressed = healthScore < 40;
   switch (stage) {
@@ -53,15 +66,15 @@ function cropVisual(stage: CropStage, cropId: CropId, healthScore: number): { em
     case 'Vegetativ':
       return { emoji: stressed ? '🥀' : '🌿', scale: 0.95 };
     case 'Gullash':
-      return { emoji: stressed ? '🥀' : cropId === 'cotton' ? '🌼' : '🌾', scale: 1.05 };
+      return { emoji: stressed ? '🥀' : cropId === 'cotton' || cropId === 'orchard' ? '🌸' : '🌾', scale: 1.05 };
     case 'Pishib yetilish':
       return {
-        emoji: cropId === 'corn' ? '🌽' : cropId === 'cotton' ? '☁️' : '🌾',
+        emoji: MATURE_EMOJI[cropId] ?? '🌾',
         scale: 1.1,
       };
     case 'Hosil':
       return {
-        emoji: cropId === 'corn' ? '🌽' : cropId === 'cotton' ? '☁️' : cropId === 'alfalfa' ? '🍀' : '🌾',
+        emoji: MATURE_EMOJI[cropId] ?? '🌾',
         scale: 1.18,
       };
   }
@@ -148,7 +161,7 @@ export const FarmCanvas: React.FC<FarmCanvasProps> = ({
         <div className="mt-4 flex items-center justify-between w-full text-[11px] text-slate-400">
           <span>
             {hoveredCell
-              ? `Plot #${hoveredCell.idx + 1}: ${hoveredCell.moisture.toFixed(1)}%`
+              ? `${t('sim.plot_cell')} #${hoveredCell.idx + 1}: ${hoveredCell.moisture.toFixed(1)}%`
               : `${t('sim.soil_moisture')}: ${moisturePct.toFixed(1)}%`}
           </span>
           <span>

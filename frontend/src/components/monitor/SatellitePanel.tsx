@@ -1,25 +1,38 @@
 // ============================================================
 // components/monitor/SatellitePanel.tsx
+// Step 3: District/Region Calibrated Open Satellite Telemetry
+// (7.5 km district AOI vs 15 km region AOI with 30-min backend TTL cache)
 // ============================================================
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Satellite, Droplets, Leaf, Waves, Thermometer, Clock, Database } from 'lucide-react';
+import {
+  Clock,
+  Database,
+  Droplets,
+  Leaf,
+  Satellite,
+  Thermometer,
+  Waves,
+} from 'lucide-react';
 import { GlassCard } from '../ui/GlassCard';
 import { Badge } from '../ui/Badge';
 import { MoistureGauge } from './MoistureGauge';
 import { TrendChart } from './TrendChart';
 import { fetchSatelliteData } from '../../api/client';
+import { getDistrictName } from '../../data/districtsMeta';
 import { useGameStore } from '../../stores/useGameStore';
-import { useTranslation, getRegionName } from '../../i18n';
+import { getRegionName, useTranslation } from '../../i18n';
 import type { SatelliteLayer } from '../../types';
 
 export const SatellitePanel: React.FC = () => {
-  const { language, selectedRegion, activeLayer, setActiveLayer } = useGameStore();
+  const { language, selectedRegion, selectedDistrict, activeLayer, setActiveLayer } =
+    useGameStore();
   const { t } = useTranslation(language);
 
   const { data: satData, isLoading } = useQuery({
-    queryKey: ['satellite', selectedRegion?.region_id, activeLayer],
-    queryFn: () => fetchSatelliteData(selectedRegion!.region_id, activeLayer),
+    queryKey: ['satellite', selectedRegion?.region_id, selectedDistrict?.id ?? '__all__', activeLayer],
+    queryFn: () =>
+      fetchSatelliteData(selectedRegion!.region_id, activeLayer, selectedDistrict?.id),
     enabled: Boolean(selectedRegion?.region_id),
     staleTime: 5 * 60 * 1000,
   });
@@ -34,6 +47,12 @@ export const SatellitePanel: React.FC = () => {
       </GlassCard>
     );
   }
+
+  const dist = selectedDistrict;
+  const effMoisture = dist ? dist.soil_moisture_pct : selectedRegion.baseline_moisture_pct;
+  const effNdvi = dist ? dist.ndvi : selectedRegion.ndvi;
+  const effNdwi = dist ? dist.ndwi : selectedRegion.ndwi;
+  const effLst = dist ? dist.surface_temp_c : selectedRegion.lst_celsius;
 
   const sourceLabel = (src?: string) => {
     if (src === 'gee') return t('satellite.gee');
@@ -51,60 +70,82 @@ export const SatellitePanel: React.FC = () => {
     {
       layer: 'moisture',
       label: t('layer.moisture'),
-      value: `${selectedRegion.baseline_moisture_pct.toFixed(1)}%`,
+      value: `${effMoisture.toFixed(1)}%`,
       icon: <Droplets size={14} className="text-sky-400" />,
       accent: 'border-sky-500/40 bg-sky-500/10',
     },
     {
       layer: 'ndvi',
       label: 'NDVI',
-      value: selectedRegion.ndvi.toFixed(2),
+      value: effNdvi.toFixed(2),
       icon: <Leaf size={14} className="text-emerald-400" />,
       accent: 'border-emerald-500/40 bg-emerald-500/10',
     },
     {
       layer: 'ndwi',
       label: 'NDWI',
-      value: selectedRegion.ndwi.toFixed(2),
+      value: effNdwi.toFixed(2),
       icon: <Waves size={14} className="text-blue-400" />,
       accent: 'border-blue-500/40 bg-blue-500/10',
     },
     {
       layer: 'lst',
       label: 'LST',
-      value: `${selectedRegion.lst_celsius.toFixed(1)}°C`,
+      value: `${effLst.toFixed(1)}°C`,
       icon: <Thermometer size={14} className="text-orange-400" />,
       accent: 'border-orange-500/40 bg-orange-500/10',
     },
   ];
 
+  const rawVal =
+    satData?.value ??
+    (activeLayer === 'moisture'
+      ? effMoisture
+      : activeLayer === 'ndvi'
+      ? effNdvi
+      : activeLayer === 'ndwi'
+      ? effNdwi
+      : effLst);
+
   const gaugeValue =
     activeLayer === 'moisture'
-      ? satData?.value ?? selectedRegion.baseline_moisture_pct
+      ? rawVal
       : activeLayer === 'ndvi'
-      ? (satData?.value ?? selectedRegion.ndvi) * 100
+      ? rawVal * 100
       : activeLayer === 'ndwi'
-      ? ((satData?.value ?? selectedRegion.ndwi) + 1) * 50
-      : Math.min(100, Math.max(0, ((satData?.value ?? selectedRegion.lst_celsius) / 45) * 100));
+      ? (rawVal + 1) * 50
+      : Math.min(100, Math.max(0, (rawVal / 45) * 100));
+
+  const gaugeDisplayValue =
+    activeLayer === 'moisture' || activeLayer === 'lst'
+      ? rawVal.toFixed(1)
+      : rawVal.toFixed(2);
 
   const gaugeDisplayUnit =
     activeLayer === 'moisture'
       ? '%'
       : activeLayer === 'lst'
-      ? `(${(satData?.value ?? selectedRegion.lst_celsius).toFixed(1)}°C)`
-      : `(${(satData?.value ?? (activeLayer === 'ndvi' ? selectedRegion.ndvi : selectedRegion.ndwi)).toFixed(2)})`;
+      ? '°C'
+      : 'index';
+
+  const headingTarget = dist
+    ? `${getRegionName(selectedRegion, language)} · ${getDistrictName(dist, language)}`
+    : getRegionName(selectedRegion, language);
 
   return (
     <GlassCard className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Satellite size={17} className="text-emerald-400" />
-          <div>
-            <h2 className="text-sm font-semibold text-slate-100">
-              {t('satellite.title')} — {getRegionName(selectedRegion, language)}
+        <div className="flex items-center gap-2 min-w-0">
+          <Satellite size={17} className="text-emerald-400 flex-shrink-0" />
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold text-slate-100 truncate">
+              {t('satellite.title')} — {headingTarget}
             </h2>
-            <p className="text-[11px] text-slate-400">
-              {satData?.description ?? t(`layer.${activeLayer}`)}
+            <p className="text-[11px] text-slate-400 truncate">
+              {t(`layer.desc.${activeLayer}`)} ·{' '}
+              <span className="text-sky-400">
+                {dist ? t('district.aoi_district') : t('district.aoi_region')}
+              </span>
             </p>
           </div>
         </div>
@@ -142,7 +183,7 @@ export const SatellitePanel: React.FC = () => {
                 <span className="text-[10px] text-slate-400 truncate">{m.label}</span>
                 {m.icon}
               </div>
-              <p className="text-base font-bold text-slate-100 mt-1">{m.value}</p>
+              <p className="text-base font-bold text-slate-100 mt-1 tabular-nums">{m.value}</p>
             </button>
           );
         })}
@@ -157,6 +198,7 @@ export const SatellitePanel: React.FC = () => {
           <div className="md:col-span-4 flex justify-center">
             <MoistureGauge
               value={gaugeValue}
+              displayValue={gaugeDisplayValue}
               unit={gaugeDisplayUnit}
               label={t(`layer.${activeLayer}`)}
               size={156}

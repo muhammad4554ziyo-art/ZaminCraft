@@ -26,13 +26,14 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   }[padding];
 
   const hoverClasses = hover
-    ? 'cursor-pointer hover:border-slate-500/70 hover:bg-slate-800/80 transition-all duration-200'
+    ? 'cursor-pointer hover:border-emerald-400/45 hover:bg-slate-900/80 transition-all duration-200'
     : '';
 
   return (
     <div
       className={`
-        bg-slate-900/70 backdrop-blur-xl border border-slate-700/50 rounded-xl
+        bg-slate-950/75 backdrop-blur-xl border border-emerald-400/20 rounded-2xl
+        shadow-[0_12px_36px_rgba(2,6,23,0.65),inset_0_1px_0_rgba(52,211,153,0.12)]
         ${paddingClasses} ${hoverClasses} ${className}
       `}
       onClick={onClick}

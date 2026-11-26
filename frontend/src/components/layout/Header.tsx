@@ -23,7 +23,7 @@ export const Header: React.FC = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-700/50 bg-slate-950/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 w-full border-b border-emerald-400/20 bg-slate-950/80 backdrop-blur-xl">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
         {/* Logo */}
         <div className="flex items-center gap-2.5">

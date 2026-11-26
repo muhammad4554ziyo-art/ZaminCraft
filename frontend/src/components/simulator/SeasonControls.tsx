@@ -25,12 +25,16 @@ export const SeasonControls: React.FC = () => {
     setHarvestResult,
     isSimulating,
     setIsSimulating,
+    plannedIrrigateMm: irrigateMm,
+    setPlannedIrrigateMm: setIrrigateMm,
+    plannedFertilize: fertilize,
+    setPlannedFertilize: setFertilize,
+    setIsAutoPlaying,
+    setReplayWeekIndex,
     resetSimulation,
   } = useGameStore();
   const { t } = useTranslation(language);
 
-  const [irrigateMm, setIrrigateMm] = useState<number>(30);
-  const [fertilize, setFertilize] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (!simSession) return null;
@@ -43,6 +47,8 @@ export const SeasonControls: React.FC = () => {
 
   const handleNextWeek = async () => {
     if (isComplete || isSimulating) return;
+    setIsAutoPlaying(false);
+    setReplayWeekIndex(null);
     setErrorMsg(null);
     setIsSimulating(true);
     try {
@@ -65,6 +71,8 @@ export const SeasonControls: React.FC = () => {
 
   const handleAutoFinish = async () => {
     if (isComplete || isSimulating) return;
+    setIsAutoPlaying(false);
+    setReplayWeekIndex(null);
     setErrorMsg(null);
     setIsSimulating(true);
     try {
@@ -105,7 +113,7 @@ export const SeasonControls: React.FC = () => {
         <div>
           <h3 className="text-sm font-bold text-slate-100">
             {t('sim.week')} {simSession.weekly_states.length} / 24 ·{' '}
-            {t(`crops.${simSession.crop_id}`)} ({simSession.plot_size_ha} ha)
+            {t(`crops.${simSession.crop_id}`)} ({simSession.plot_size_ha} {t('unit.ha')})
           </h3>
           <p className="text-[11px] text-slate-400">
             {t(`climate.${simSession.climate_scenario}`)}

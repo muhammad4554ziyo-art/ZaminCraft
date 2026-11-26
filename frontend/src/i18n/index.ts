@@ -41,6 +41,12 @@ export function translateGrazingStatus(status: GrazingStatus, t: (k: string) => 
   return t('advisory.risk');
 }
 
+export function translateSoilType(soilType: string, t: (k: string) => string): string {
+  const key = `soil.${soilType}`;
+  const translated = t(key);
+  return translated === key ? soilType : translated;
+}
+
 export function translateCropStage(stage: CropStage, t: (k: string) => string): string {
   switch (stage) {
     case "Urug'":

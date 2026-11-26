@@ -14,7 +14,16 @@
 
 @layer components {
   .glass-card {
-    @apply bg-slate-900/70 backdrop-blur-xl border border-slate-700/50 rounded-xl;
+    @apply bg-slate-950/75 backdrop-blur-xl border border-emerald-400/20 rounded-2xl
+           shadow-[0_12px_36px_rgba(2,6,23,0.65),inset_0_1px_0_rgba(52,211,153,0.12)];
+  }
+
+  .pasture-fallback-gradient {
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(16, 185, 129, 0.28), transparent 55%),
+      radial-gradient(ellipse at 80% 35%, rgba(245, 158, 11, 0.16), transparent 50%),
+      radial-gradient(ellipse at 50% 85%, rgba(6, 78, 59, 0.5), transparent 65%),
+      linear-gradient(160deg, #020617 0%, #064e3b 48%, #020617 100%);
   }
 
   .btn-primary {
@@ -91,4 +100,15 @@
 /* Map region hover */
 .leaflet-interactive:focus {
   outline: none;
+}
+
+/* Flowing hydrography dash animation in 2D SVG map */
+@keyframes riverDashFlow {
+  to {
+    stroke-dashoffset: -34;
+  }
+}
+
+.river-flow-svg {
+  animation: riverDashFlow 1.8s linear infinite;
 }
