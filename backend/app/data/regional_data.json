@@ -1,0 +1,457 @@
+[
+  {
+    "region_id": "andijon",
+    "name_uz": "Andijon viloyati",
+    "name_ru": "Андижанская область",
+    "name_en": "Andijan Region",
+    "center_lat": 40.78,
+    "center_lon": 72.34,
+    "area_km2": 4300.0,
+    "elevation_m": 492.0,
+    "soil_type": "Loamy",
+    "baseline_moisture_pct": 48.0,
+    "ndvi": 0.42,
+    "ndwi": -0.08,
+    "lst_celsius": 12.1,
+    "grazing_status": "Tayyor",
+    "weekly_trend_12w": [52.9, 50.9, 51.8, 49.0, 49.6, 47.3, 48.6, 46.3, 46.9, 44.6, 45.0, 43.5],
+    "et0_mm_per_day": 4.2,
+    "annual_precip_mm": 255.0,
+    "crop_yield_multiplier": 1.25,
+    "climate_2028": {
+      "normal": { "temp_delta_c": 0.8, "precip_pct_change": -3.0, "et0_increase_pct": 4.0 },
+      "moderate_drought": { "temp_delta_c": 1.5, "precip_pct_change": -18.0, "et0_increase_pct": 10.0 },
+      "severe_scarcity": { "temp_delta_c": 2.5, "precip_pct_change": -35.0, "et0_increase_pct": 20.0 }
+    },
+    "water_saving_tips": {
+      "uz": "Tomchilatib sug'orish usulini qo'llang; sug'orish vaqtini erta tongga belgilang — bug'lanish 30% kamayadi.",
+      "ru": "Применяйте капельное орошение и поливайте ранним утром — это снизит испарение на 30%.",
+      "en": "Use drip irrigation and schedule watering at dawn to cut evaporation losses by up to 30%."
+    },
+    "grazing_description": {
+      "uz": "Yaylovlar yaxshi holatda, o'tlar serg'o'l. Chorva uchun qulay sharoit mavjud.",
+      "ru": "Пастбища в хорошем состоянии, травостой обильный. Условия для скотоводства благоприятные.",
+      "en": "Pastures are in good condition with abundant grass cover. Favorable for livestock grazing."
+    }
+  },
+  {
+    "region_id": "buxoro",
+    "name_uz": "Buxoro viloyati",
+    "name_ru": "Бухарская область",
+    "name_en": "Bukhara Region",
+    "center_lat": 39.77,
+    "center_lon": 64.42,
+    "area_km2": 39400.0,
+    "elevation_m": 225.0,
+    "soil_type": "Sandy",
+    "baseline_moisture_pct": 22.0,
+    "ndvi": 0.18,
+    "ndwi": -0.52,
+    "lst_celsius": 18.6,
+    "grazing_status": "Xavf",
+    "weekly_trend_12w": [24.8, 26.1, 24.0, 24.9, 21.7, 23.0, 20.7, 22.2, 19.5, 19.9, 17.6, 18.5],
+    "et0_mm_per_day": 5.8,
+    "annual_precip_mm": 145.0,
+    "crop_yield_multiplier": 0.78,
+    "climate_2028": {
+      "normal": { "temp_delta_c": 1.1, "precip_pct_change": -8.0, "et0_increase_pct": 7.0 },
+      "moderate_drought": { "temp_delta_c": 2.0, "precip_pct_change": -25.0, "et0_increase_pct": 15.0 },
+      "severe_scarcity": { "temp_delta_c": 3.2, "precip_pct_change": -45.0, "et0_increase_pct": 28.0 }
+    },
+    "water_saving_tips": {
+      "uz": "Qum-qorishmali tuproqda mulchalash suv yo'qolishini 40% kamaytiradi. Qurg'oqchilikka chidamli navlarni tanlang.",
+      "ru": "Мульчирование в супесчаных почвах снижает потери воды на 40%. Выбирайте засухоустойчивые сорта.",
+      "en": "Mulching in sandy soil reduces water loss by 40%. Select drought-tolerant crop varieties."
+    },
+    "grazing_description": {
+      "uz": "Yaylovlarda namlik keskin kamaygan, o'tlar qurib qolgan. Chorva uchun xavfli holat.",
+      "ru": "Влажность пастбищ резко снизилась, трава высохла. Критическое состояние для животноводства.",
+      "en": "Pasture moisture has dropped sharply and grass is withered. Critical condition for livestock."
+    }
+  },
+  {
+    "region_id": "fargona",
+    "name_uz": "Farg'ona viloyati",
+    "name_ru": "Ферганская область",
+    "name_en": "Fergana Region",
+    "center_lat": 40.39,
+    "center_lon": 71.78,
+    "area_km2": 6800.0,
+    "elevation_m": 580.0,
+    "soil_type": "Loamy",
+    "baseline_moisture_pct": 52.0,
+    "ndvi": 0.45,
+    "ndwi": -0.05,
+    "lst_celsius": 11.8,
+    "grazing_status": "Tayyor",
+    "weekly_trend_12w": [56.9, 54.9, 55.8, 53.0, 53.6, 51.3, 52.6, 50.3, 50.9, 48.6, 49.0, 47.5],
+    "et0_mm_per_day": 4.1,
+    "annual_precip_mm": 270.0,
+    "crop_yield_multiplier": 1.28,
+    "climate_2028": {
+      "normal": { "temp_delta_c": 0.7, "precip_pct_change": -2.0, "et0_increase_pct": 3.5 },
+      "moderate_drought": { "temp_delta_c": 1.4, "precip_pct_change": -16.0, "et0_increase_pct": 9.0 },
+      "severe_scarcity": { "temp_delta_c": 2.4, "precip_pct_change": -33.0, "et0_increase_pct": 18.0 }
+    },
+    "water_saving_tips": {
+      "uz": "Farg'ona vodiysida sug'orish jadvallarini meteorologik ma'lumotlar bilan sinxronlashtiring.",
+      "ru": "В Ферганской долине синхронизируйте графики орошения с метеорологическими данными.",
+      "en": "In Fergana Valley, synchronise irrigation schedules with real-time meteorological data."
+    },
+    "grazing_description": {
+      "uz": "Yaylov holati a'lo, vodiy maydonlari serfayz. Barcha chorva turlari uchun qulay.",
+      "ru": "Состояние пастбищ отличное, долинные угодья богатые. Подходит для всех видов скота.",
+      "en": "Pasture condition is excellent with rich valley meadows, suitable for all livestock types."
+    }
+  },
+  {
+    "region_id": "jizzax",
+    "name_uz": "Jizzax viloyati",
+    "name_ru": "Джизакская область",
+    "name_en": "Jizzakh Region",
+    "center_lat": 40.12,
+    "center_lon": 67.84,
+    "area_km2": 20500.0,
+    "elevation_m": 355.0,
+    "soil_type": "Silty",
+    "baseline_moisture_pct": 31.0,
+    "ndvi": 0.28,
+    "ndwi": -0.31,
+    "lst_celsius": 16.2,
+    "grazing_status": "O'rtacha",
+    "weekly_trend_12w": [34.4, 35.2, 32.5, 33.2, 31.3, 32.6, 30.1, 30.6, 27.9, 29.1, 27.3, 27.9],
+    "et0_mm_per_day": 5.1,
+    "annual_precip_mm": 190.0,
+    "crop_yield_multiplier": 0.95,
+    "climate_2028": {
+      "normal": { "temp_delta_c": 0.9, "precip_pct_change": -5.0, "et0_increase_pct": 5.5 },
+      "moderate_drought": { "temp_delta_c": 1.7, "precip_pct_change": -20.0, "et0_increase_pct": 12.0 },
+      "severe_scarcity": { "temp_delta_c": 2.8, "precip_pct_change": -38.0, "et0_increase_pct": 22.0 }
+    },
+    "water_saving_tips": {
+      "uz": "Loy-siltli tuproq suvni yaxshi ushlab turadi — sug'orish muddatlarini uzaytirish mumkin.",
+      "ru": "Суглинистые почвы хорошо удерживают воду — интервалы полива можно увеличить.",
+      "en": "Silty soil retains moisture well — extend irrigation intervals to reduce waste."
+    },
+    "grazing_description": {
+      "uz": "Yaylov holati qoniqarli, lekin sug'orish talab etiladi. Chorva o'tlatishni nazorat qiling.",
+      "ru": "Состояние пастбищ удовлетворительное, требуется дополнительный полив. Контролируйте выпас.",
+      "en": "Pasture condition is fair but supplemental watering is needed. Monitor grazing pressure."
+    }
+  },
+  {
+    "region_id": "qashqadaryo",
+    "name_uz": "Qashqadaryo viloyati",
+    "name_ru": "Кашкадарьинская область",
+    "name_en": "Kashkadarya Region",
+    "center_lat": 38.86,
+    "center_lon": 65.79,
+    "area_km2": 28400.0,
+    "elevation_m": 440.0,
+    "soil_type": "Sandy-Loam",
+    "baseline_moisture_pct": 28.0,
+    "ndvi": 0.24,
+    "ndwi": -0.38,
+    "lst_celsius": 17.1,
+    "grazing_status": "O'rtacha",
+    "weekly_trend_12w": [31.4, 32.2, 29.5, 30.2, 28.3, 29.6, 27.1, 27.6, 24.9, 26.1, 24.3, 24.9],
+    "et0_mm_per_day": 5.4,
+    "annual_precip_mm": 170.0,
+    "crop_yield_multiplier": 0.88,
+    "climate_2028": {
+      "normal": { "temp_delta_c": 1.0, "precip_pct_change": -6.0, "et0_increase_pct": 6.0 },
+      "moderate_drought": { "temp_delta_c": 1.8, "precip_pct_change": -22.0, "et0_increase_pct": 13.0 },
+      "severe_scarcity": { "temp_delta_c": 3.0, "precip_pct_change": -40.0, "et0_increase_pct": 24.0 }
+    },
+    "water_saving_tips": {
+      "uz": "Yengil tuproqlarda inyeksion sug'orish usulini qo'llang — suv tejash 25% gacha.",
+      "ru": "На лёгких почвах применяйте инъекционный полив — экономия воды до 25%.",
+      "en": "Use sub-surface irrigation on light soils to save up to 25% of water."
+    },
+    "grazing_description": {
+      "uz": "O'rtacha holat: o'tlar qisman qurib, yaylov maydoni kamayyapti. Ehtiyot bo'ling.",
+      "ru": "Среднее состояние: трава частично высохла, площадь пастбищ сокращается. Соблюдайте осторожность.",
+      "en": "Moderate condition: grass partially withered and pasture area shrinking. Exercise caution."
+    }
+  },
+  {
+    "region_id": "xorazm",
+    "name_uz": "Xorazm viloyati",
+    "name_ru": "Хорезмская область",
+    "name_en": "Khorezm Region",
+    "center_lat": 41.55,
+    "center_lon": 60.63,
+    "area_km2": 6300.0,
+    "elevation_m": 98.0,
+    "soil_type": "Clay",
+    "baseline_moisture_pct": 35.0,
+    "ndvi": 0.31,
+    "ndwi": -0.22,
+    "lst_celsius": 15.5,
+    "grazing_status": "O'rtacha",
+    "weekly_trend_12w": [37.4, 38.4, 35.9, 36.8, 35.0, 36.5, 34.2, 34.9, 32.3, 33.7, 32.1, 32.9],
+    "et0_mm_per_day": 5.6,
+    "annual_precip_mm": 92.0,
+    "crop_yield_multiplier": 0.92,
+    "climate_2028": {
+      "normal": { "temp_delta_c": 1.0, "precip_pct_change": -7.0, "et0_increase_pct": 6.5 },
+      "moderate_drought": { "temp_delta_c": 1.9, "precip_pct_change": -23.0, "et0_increase_pct": 14.0 },
+      "severe_scarcity": { "temp_delta_c": 3.1, "precip_pct_change": -42.0, "et0_increase_pct": 25.0 }
+    },
+    "water_saving_tips": {
+      "uz": "Amudaryo suvidan oqilona foydalaning: drip-tizimlar Xorazm sharoitida eng samarali.",
+      "ru": "Рационально используйте воды Амударьи: капельные системы наиболее эффективны в условиях Хорезма.",
+      "en": "Use Amu Darya water rationally; drip systems are most efficient in Khorezm's conditions."
+    },
+    "grazing_description": {
+      "uz": "Yaylov holati qoniqarli. Past yog'ingarchilik sababli bahorda qo'shimcha yem talab etiladi.",
+      "ru": "Состояние пастбищ удовлетворительное. Низкие осадки требуют дополнительного корма весной.",
+      "en": "Pasture condition is fair. Low rainfall means supplemental feed is needed in spring."
+    }
+  },
+  {
+    "region_id": "namangan",
+    "name_uz": "Namangan viloyati",
+    "name_ru": "Наманганская область",
+    "name_en": "Namangan Region",
+    "center_lat": 41.0,
+    "center_lon": 71.67,
+    "area_km2": 7900.0,
+    "elevation_m": 453.0,
+    "soil_type": "Loamy",
+    "baseline_moisture_pct": 50.0,
+    "ndvi": 0.44,
+    "ndwi": -0.07,
+    "lst_celsius": 11.5,
+    "grazing_status": "Tayyor",
+    "weekly_trend_12w": [54.9, 52.9, 53.8, 51.0, 51.6, 49.3, 50.6, 48.3, 48.9, 46.6, 47.0, 45.5],
+    "et0_mm_per_day": 4.0,
+    "annual_precip_mm": 265.0,
+    "crop_yield_multiplier": 1.22,
+    "climate_2028": {
+      "normal": { "temp_delta_c": 0.8, "precip_pct_change": -3.0, "et0_increase_pct": 4.0 },
+      "moderate_drought": { "temp_delta_c": 1.5, "precip_pct_change": -17.0, "et0_increase_pct": 10.0 },
+      "severe_scarcity": { "temp_delta_c": 2.5, "precip_pct_change": -34.0, "et0_increase_pct": 19.0 }
+    },
+    "water_saving_tips": {
+      "uz": "Namangan bog'larida sug'orishni tong saharida bajaring va qator orasini mulchalang.",
+      "ru": "В садах Намангана орошайте ранним утром и мульчируйте междурядья.",
+      "en": "In Namangan orchards, irrigate early morning and mulch between rows to conserve soil moisture."
+    },
+    "grazing_description": {
+      "uz": "Yaylovlar yaxshi, tog' etagidagi o'tloqlar serfayz. Molchilik uchun sharoit qulay.",
+      "ru": "Пастбища хорошие, предгорные луга богатые. Условия для животноводства благоприятные.",
+      "en": "Pastures are good with lush foothills meadows, providing excellent livestock conditions."
+    }
+  },
+  {
+    "region_id": "navoiy",
+    "name_uz": "Navoiy viloyati",
+    "name_ru": "Навоийская область",
+    "name_en": "Navoi Region",
+    "center_lat": 40.08,
+    "center_lon": 65.37,
+    "area_km2": 110800.0,
+    "elevation_m": 320.0,
+    "soil_type": "Sandy",
+    "baseline_moisture_pct": 19.0,
+    "ndvi": 0.15,
+    "ndwi": -0.58,
+    "lst_celsius": 19.8,
+    "grazing_status": "Xavf",
+    "weekly_trend_12w": [21.8, 23.1, 21.0, 21.9, 18.7, 20.0, 17.7, 19.2, 16.5, 16.9, 14.6, 15.5],
+    "et0_mm_per_day": 6.1,
+    "annual_precip_mm": 118.0,
+    "crop_yield_multiplier": 0.72,
+    "climate_2028": {
+      "normal": { "temp_delta_c": 1.2, "precip_pct_change": -9.0, "et0_increase_pct": 8.0 },
+      "moderate_drought": { "temp_delta_c": 2.1, "precip_pct_change": -28.0, "et0_increase_pct": 17.0 },
+      "severe_scarcity": { "temp_delta_c": 3.4, "precip_pct_change": -48.0, "et0_increase_pct": 30.0 }
+    },
+    "water_saving_tips": {
+      "uz": "Cho'l sharoitida deficit sug'orish (DI) strategiyasini qo'llang — suv 50% gacha tejaladi.",
+      "ru": "В условиях пустыни применяйте стратегию дефицитного орошения (DI) — экономия воды до 50%.",
+      "en": "In desert conditions, apply deficit irrigation (DI) strategy to save up to 50% of water."
+    },
+    "grazing_description": {
+      "uz": "Yaylovlar qurib bitgan, o't qolmagan. Chorva o'tlatish qat'iyan man etiladi.",
+      "ru": "Пастбища полностью иссохли, трава отсутствует. Выпас скота категорически запрещён.",
+      "en": "Pastures are completely desiccated with no vegetation. Livestock grazing is strictly prohibited."
+    }
+  },
+  {
+    "region_id": "samarqand",
+    "name_uz": "Samarqand viloyati",
+    "name_ru": "Самаркандская область",
+    "name_en": "Samarkand Region",
+    "center_lat": 39.65,
+    "center_lon": 66.96,
+    "area_km2": 16400.0,
+    "elevation_m": 720.0,
+    "soil_type": "Loamy",
+    "baseline_moisture_pct": 38.0,
+    "ndvi": 0.35,
+    "ndwi": -0.18,
+    "lst_celsius": 14.1,
+    "grazing_status": "O'rtacha",
+    "weekly_trend_12w": [41.4, 42.2, 39.5, 40.2, 38.3, 39.6, 37.1, 37.6, 34.9, 36.1, 34.3, 34.9],
+    "et0_mm_per_day": 4.8,
+    "annual_precip_mm": 330.0,
+    "crop_yield_multiplier": 1.1,
+    "climate_2028": {
+      "normal": { "temp_delta_c": 0.9, "precip_pct_change": -4.0, "et0_increase_pct": 5.0 },
+      "moderate_drought": { "temp_delta_c": 1.6, "precip_pct_change": -19.0, "et0_increase_pct": 11.0 },
+      "severe_scarcity": { "temp_delta_c": 2.7, "precip_pct_change": -36.0, "et0_increase_pct": 21.0 }
+    },
+    "water_saving_tips": {
+      "uz": "Samarqand uzumzorlari uchun qatorlar bo'ylab tomchilatib sug'orish hosildorlikni oshiradi.",
+      "ru": "Для виноградников Самарканда капельное орошение вдоль рядов повышает урожайность.",
+      "en": "For Samarkand vineyards, row-by-row drip irrigation increases yield and saves water."
+    },
+    "grazing_description": {
+      "uz": "Yaylov holati qoniqarli. Tog' va tekislik o'tloqlari qisman qurib, nazorat tavsiya etiladi.",
+      "ru": "Состояние пастбищ удовлетворительное. Горные и равнинные угодья частично высохли.",
+      "en": "Pasture condition is fair. Mountain and flatland meadows are partially dry; monitoring advised."
+    }
+  },
+  {
+    "region_id": "sirdaryo",
+    "name_uz": "Sirdaryo viloyati",
+    "name_ru": "Сырдарьинская область",
+    "name_en": "Syrdarya Region",
+    "center_lat": 40.84,
+    "center_lon": 68.67,
+    "area_km2": 5100.0,
+    "elevation_m": 320.0,
+    "soil_type": "Silty",
+    "baseline_moisture_pct": 36.0,
+    "ndvi": 0.33,
+    "ndwi": -0.2,
+    "lst_celsius": 15.0,
+    "grazing_status": "O'rtacha",
+    "weekly_trend_12w": [39.4, 40.2, 37.5, 38.2, 36.3, 37.6, 35.1, 35.6, 32.9, 34.1, 32.3, 32.9],
+    "et0_mm_per_day": 5.0,
+    "annual_precip_mm": 215.0,
+    "crop_yield_multiplier": 1.0,
+    "climate_2028": {
+      "normal": { "temp_delta_c": 0.9, "precip_pct_change": -5.0, "et0_increase_pct": 5.0 },
+      "moderate_drought": { "temp_delta_c": 1.7, "precip_pct_change": -21.0, "et0_increase_pct": 12.0 },
+      "severe_scarcity": { "temp_delta_c": 2.9, "precip_pct_change": -39.0, "et0_increase_pct": 22.5 }
+    },
+    "water_saving_tips": {
+      "uz": "Sirdaryo daryosi havzasida sug'orish normalarini kamaytirish va tenglab tarqatish zarur.",
+      "ru": "В бассейне реки Сырдарья необходимо снизить нормы орошения и равномерно распределить воду.",
+      "en": "In the Syrdarya basin, reduce and evenly distribute irrigation quotas across farms."
+    },
+    "grazing_description": {
+      "uz": "Daryo bo'yi yaylovlari qoniqarli. Sug'orma o'tloqlar yaxshi holatda saqlanmoqda.",
+      "ru": "Пойменные пастбища удовлетворительные. Орошаемые луга в хорошем состоянии.",
+      "en": "Riverside pastures are fair; irrigated meadows remain in good condition."
+    }
+  },
+  {
+    "region_id": "surxondaryo",
+    "name_uz": "Surxondaryo viloyati",
+    "name_ru": "Сурхандарьинская область",
+    "name_en": "Surkhandarya Region",
+    "center_lat": 37.93,
+    "center_lon": 67.57,
+    "area_km2": 20800.0,
+    "elevation_m": 380.0,
+    "soil_type": "Sandy-Loam",
+    "baseline_moisture_pct": 26.0,
+    "ndvi": 0.22,
+    "ndwi": -0.44,
+    "lst_celsius": 19.2,
+    "grazing_status": "Xavf",
+    "weekly_trend_12w": [28.8, 30.1, 28.0, 28.9, 25.7, 27.0, 24.7, 26.2, 23.5, 23.9, 21.6, 22.5],
+    "et0_mm_per_day": 5.7,
+    "annual_precip_mm": 190.0,
+    "crop_yield_multiplier": 0.85,
+    "climate_2028": {
+      "normal": { "temp_delta_c": 1.1, "precip_pct_change": -7.0, "et0_increase_pct": 7.0 },
+      "moderate_drought": { "temp_delta_c": 2.0, "precip_pct_change": -24.0, "et0_increase_pct": 14.5 },
+      "severe_scarcity": { "temp_delta_c": 3.3, "precip_pct_change": -43.0, "et0_increase_pct": 26.0 }
+    },
+    "water_saving_tips": {
+      "uz": "Issiq iqlim sharoitida mulchalash va kechki sug'orish katta samara beradi.",
+      "ru": "В условиях жаркого климата мульчирование и вечерний полив дают значительный эффект.",
+      "en": "In the hot climate, mulching and evening irrigation deliver the greatest water savings."
+    },
+    "grazing_description": {
+      "uz": "Yaylovlar xavfli darajada qurib qolgan. Chorva soni kamaytirilib, suv zaxirasi nazorat qilinsin.",
+      "ru": "Пастбища опасно иссохли. Поголовье скота сократите, контролируйте водные запасы.",
+      "en": "Pastures are dangerously dry. Reduce livestock numbers and monitor water reserves closely."
+    }
+  },
+  {
+    "region_id": "toshkent",
+    "name_uz": "Toshkent viloyati",
+    "name_ru": "Ташкентская область",
+    "name_en": "Tashkent Region",
+    "center_lat": 41.3,
+    "center_lon": 69.24,
+    "area_km2": 15600.0,
+    "elevation_m": 480.0,
+    "soil_type": "Loamy",
+    "baseline_moisture_pct": 44.0,
+    "ndvi": 0.4,
+    "ndwi": -0.1,
+    "lst_celsius": 13.0,
+    "grazing_status": "Tayyor",
+    "weekly_trend_12w": [48.9, 46.9, 47.8, 45.0, 45.6, 43.3, 44.6, 42.3, 42.9, 40.6, 41.0, 39.5],
+    "et0_mm_per_day": 4.5,
+    "annual_precip_mm": 400.0,
+    "crop_yield_multiplier": 1.18,
+    "climate_2028": {
+      "normal": { "temp_delta_c": 0.8, "precip_pct_change": -3.5, "et0_increase_pct": 4.5 },
+      "moderate_drought": { "temp_delta_c": 1.5, "precip_pct_change": -17.0, "et0_increase_pct": 10.5 },
+      "severe_scarcity": { "temp_delta_c": 2.5, "precip_pct_change": -33.0, "et0_increase_pct": 19.5 }
+    },
+    "water_saving_tips": {
+      "uz": "Shahar atrofidagi qishloq xo'jalik yerlarida smart sensorlar orqali sug'orishni avtomatlashtirishni joriy eting.",
+      "ru": "Внедряйте автоматизацию орошения через умные датчики на пригородных сельхозугодьях.",
+      "en": "Deploy smart sensor-based irrigation automation on peri-urban agricultural lands."
+    },
+    "grazing_description": {
+      "uz": "Toshkent atrofi yaylovlari yaxshi holatda. Shahar-qishloq chegarasida o'tloqlar saqlanmoqda.",
+      "ru": "Пригородные пастбища в хорошем состоянии. Луга на границе город-деревня сохраняются.",
+      "en": "Peri-urban pastures are in good condition; meadows along the urban-rural boundary are well maintained."
+    }
+  },
+  {
+    "region_id": "qoraqalpogiston",
+    "name_uz": "Qoraqalpog'iston Respublikasi",
+    "name_ru": "Республика Каракалпакстан",
+    "name_en": "Republic of Karakalpakstan",
+    "center_lat": 43.73,
+    "center_lon": 59.01,
+    "area_km2": 165600.0,
+    "elevation_m": 68.0,
+    "soil_type": "Sandy",
+    "baseline_moisture_pct": 18.0,
+    "ndvi": 0.12,
+    "ndwi": -0.65,
+    "lst_celsius": 20.4,
+    "grazing_status": "Xavf",
+    "weekly_trend_12w": [20.8, 22.1, 20.0, 20.9, 17.7, 19.0, 16.7, 18.2, 15.5, 15.9, 13.6, 14.5],
+    "et0_mm_per_day": 6.3,
+    "annual_precip_mm": 82.0,
+    "crop_yield_multiplier": 0.7,
+    "climate_2028": {
+      "normal": { "temp_delta_c": 1.3, "precip_pct_change": -10.0, "et0_increase_pct": 9.0 },
+      "moderate_drought": { "temp_delta_c": 2.3, "precip_pct_change": -30.0, "et0_increase_pct": 18.5 },
+      "severe_scarcity": { "temp_delta_c": 3.8, "precip_pct_change": -52.0, "et0_increase_pct": 35.0 }
+    },
+    "water_saving_tips": {
+      "uz": "Orol dengizi havzasida suv tejaydigan texnologiyalar juda muhim. Tomchilatib va yer osti sug'orishini kengaytiring.",
+      "ru": "В бассейне Аральского моря водосберегающие технологии крайне важны. Расширяйте капельное и подземное орошение.",
+      "en": "In the Aral Sea basin, water-saving technologies are critical. Expand drip and sub-surface irrigation."
+    },
+    "grazing_description": {
+      "uz": "Qoraqalpog'istonda cho'llashuv jarayoni kuchaymoqda. Yaylovlarda chorva boqish mutlaqo xavfli.",
+      "ru": "В Каракалпакстане усиливается процесс опустынивания. Пастьба скота на пастбищах абсолютно опасна.",
+      "en": "Desertification is intensifying in Karakalpakstan. Grazing livestock on pastures is absolutely hazardous."
+    }
+  }
+]

@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  body {
+    @apply bg-slate-950 text-slate-100 antialiased;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-slate-900/70 backdrop-blur-xl border border-slate-700/50 rounded-xl;
+  }
+
+  .btn-primary {
+    @apply bg-emerald-600 hover:bg-emerald-500 text-white font-semibold
+           px-4 py-2 rounded-lg transition-all duration-200 active:scale-95
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply bg-slate-700 hover:bg-slate-600 text-slate-100 font-medium
+           px-4 py-2 rounded-lg transition-all duration-200 active:scale-95;
+  }
+
+  .btn-warning {
+    @apply bg-amber-600 hover:bg-amber-500 text-white font-semibold
+           px-4 py-2 rounded-lg transition-all duration-200 active:scale-95
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .text-gradient-emerald {
+    @apply bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent;
+  }
+
+  .stat-label {
+    @apply text-xs font-medium uppercase tracking-wider text-slate-400;
+  }
+
+  .stat-value {
+    @apply text-lg font-semibold text-slate-100;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #334155 #0f172a;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Animate XP counter */
+@keyframes countUp {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.xp-animate {
+  animation: countUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Farm grid cell transitions */
+.farm-cell {
+  transition: background-color 1.5s ease, transform 0.2s ease;
+}
+
+.farm-cell:hover {
+  transform: scale(1.1);
+  z-index: 10;
+}
+
+/* Gauge arc */
+.gauge-arc {
+  transition: stroke-dasharray 1s ease-in-out;
+}
+
+/* Map region hover */
+.leaflet-interactive:focus {
+  outline: none;
+}
