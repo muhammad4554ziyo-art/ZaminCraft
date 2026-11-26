@@ -6,13 +6,28 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
-.env
+coverage/
+.coverage
 
-# Node / Vite
+# Environment & Secrets (preserve *.env.example templates only)
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*service-account*.json
+*credentials*.json
+gee-key*.json
+
+# Node / Vite / Build & Deploy artifacts
 node_modules/
 dist/
+build/
 .vite/
+.vercel/
 *.local
+*.log
 
 # IDE / OS
 .vscode/
